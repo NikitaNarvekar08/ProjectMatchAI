@@ -10,17 +10,23 @@ from app.database.connection import (
     get_database
 )
 
+from app.routes.auth_routes import router as auth_router
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Connect to MongoDB when the application starts
     await connect_to_mongodb()
 
     app.state.database = get_database()
 
+    # Create unique email index
+    await app.state.database.users.create_index(
+        "email",
+        unique=True
+    )
+
     yield
 
-    # Close MongoDB when the application stops
     await close_mongodb_connection()
 
 
@@ -32,7 +38,6 @@ app = FastAPI(
 )
 
 
-# Frontend connection
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -41,6 +46,14 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"]
+)
+
+
+# Register authentication routes
+app.include_router(
+    auth_router,
+    prefix="/api/auth",
+    tags=["Authentication"]
 )
 
 
