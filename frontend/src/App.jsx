@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import {
   ArrowRight,
@@ -11,6 +12,7 @@ import {
 } from "lucide-react";
 
 import BrandLogo from "./components/BrandLogo";
+import Dashboard from "./pages/Dashboard";
 import api from "./services/api";
 import "./App.css";
 
@@ -19,12 +21,11 @@ function App() {
   const [showPassword, setShowPassword] = useState(false);
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
   const [user, setUser] = useState(null);
   const [checkingSession, setCheckingSession] = useState(true);
 
-  // Restore and verify an existing login session when the app opens.
+  // Restore and verify an existing login session.
   useEffect(() => {
     const verifySession = async () => {
       const token = localStorage.getItem("projectmatch_token");
@@ -48,16 +49,16 @@ function App() {
     verifySession();
   }, []);
 
+  // Handle form input changes.
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
     setError("");
-    setSuccess("");
   };
 
+  // Handle login and signup.
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
-    setSuccess("");
 
     if (!form.email.trim() || !form.password) {
       setError("Please enter your email address and password.");
@@ -84,46 +85,51 @@ function App() {
       const { access_token, user: authenticatedUser } = response.data;
 
       if (!access_token || !authenticatedUser) {
-        throw new Error("The server returned an incomplete authentication response.");
+        throw new Error(
+          "The server returned an incomplete authentication response."
+        );
       }
 
       localStorage.setItem("projectmatch_token", access_token);
+
       setUser(authenticatedUser);
       setForm({ email: "", password: "" });
-      setSuccess(isSignup ? "Your account was created successfully." : "Login successful.");
     } catch (err) {
       const detail = err.response?.data?.detail;
+
       const message = Array.isArray(detail)
         ? detail.map((item) => item.msg).join(", ")
         : detail;
 
       setError(
         message ||
-        err.message ||
-        "Unable to connect to the server. Please try again."
+          err.message ||
+          "Unable to connect to the server. Please try again."
       );
     } finally {
       setLoading(false);
     }
   };
 
+  // Switch between login and signup.
   const switchPage = () => {
     setIsSignup(!isSignup);
     setError("");
-    setSuccess("");
     setShowPassword(false);
     setForm({ email: "", password: "" });
   };
 
+  // Logout and clear the saved session.
   const handleLogout = () => {
     localStorage.removeItem("projectmatch_token");
+
     setUser(null);
     setIsSignup(false);
     setError("");
-    setSuccess("");
     setForm({ email: "", password: "" });
   };
 
+  // Show loading screen while verifying the session.
   if (checkingSession) {
     return (
       <main className="auth-loading-screen">
@@ -133,37 +139,12 @@ function App() {
     );
   }
 
-  // Temporary authenticated landing screen. The full dashboard will be built
-  // in the next frontend phase.
+  // Show the actual dashboard after successful authentication.
   if (user) {
-    return (
-      <main className="authenticated-screen">
-        <section className="authenticated-card">
-          <BrandLogo />
-          <div className="authenticated-icon">
-            <CheckCircle2 size={30} />
-          </div>
-          <p className="authenticated-eyebrow">AUTHENTICATION SUCCESSFUL</p>
-          <h1>Welcome to ProjectMatch AI!</h1>
-          <p className="authenticated-description">
-            You are signed in as <strong>{user.email}</strong>.
-            Your account is connected to the ProjectMatch AI backend.
-          </p>
-          <div className="authenticated-status">
-            <CheckCircle2 size={18} />
-            <span>Your session is active and verified.</span>
-          </div>
-          <button className="primary-button authenticated-logout" onClick={handleLogout}>
-            Log out
-          </button>
-          <p className="authenticated-note">
-            Your full ProjectMatch AI dashboard will be implemented in the next step.
-          </p>
-        </section>
-      </main>
-    );
+    return <Dashboard user={user} onLogout={handleLogout} />;
   }
 
+  // Login and signup page.
   return (
     <main className="auth-page">
       {/* LEFT: AUTHENTICATION FORM */}
@@ -193,8 +174,10 @@ function App() {
           </div>
 
           <form className="auth-form" onSubmit={handleSubmit}>
+            {/* EMAIL */}
             <div className="form-group">
               <label htmlFor="email">Email address</label>
+
               <input
                 id="email"
                 type="email"
@@ -207,15 +190,19 @@ function App() {
               />
             </div>
 
+            {/* PASSWORD */}
             <div className="form-group">
               <div className="label-row">
                 <label htmlFor="password">Password</label>
+
                 {!isSignup && (
                   <button
                     type="button"
                     className="text-link"
                     onClick={() =>
-                      setError("Password recovery will be implemented later.")
+                      setError(
+                        "Password recovery will be implemented later."
+                      )
                     }
                   >
                     Forgot password?
@@ -231,14 +218,18 @@ function App() {
                   placeholder="Enter your password"
                   value={form.password}
                   onChange={handleChange}
-                  autoComplete={isSignup ? "new-password" : "current-password"}
+                  autoComplete={
+                    isSignup ? "new-password" : "current-password"
+                  }
                   required
                 />
 
                 <button
                   type="button"
                   className="password-toggle"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-label={
+                    showPassword ? "Hide password" : "Show password"
+                  }
                   onClick={() => setShowPassword(!showPassword)}
                 >
                   {showPassword ? (
@@ -250,6 +241,7 @@ function App() {
               </div>
             </div>
 
+            {/* REMEMBER ME */}
             {!isSignup && (
               <label className="remember-row">
                 <input type="checkbox" />
@@ -257,22 +249,32 @@ function App() {
               </label>
             )}
 
+            {/* ERROR MESSAGE */}
             {error && (
               <div className="form-message" role="alert">
                 {error}
               </div>
             )}
 
-            <button type="submit" className="primary-button" disabled={loading}>
+            {/* SUBMIT BUTTON */}
+            <button
+              type="submit"
+              className="primary-button"
+              disabled={loading}
+            >
               {loading
-                ? (isSignup ? "Creating account..." : "Signing in...")
-                : (isSignup ? "Create account" : "Sign in")}
+                ? isSignup
+                  ? "Creating account..."
+                  : "Signing in..."
+                : isSignup
+                  ? "Create account"
+                  : "Sign in"}
+
               {!loading && <ArrowRight size={18} />}
             </button>
           </form>
 
-          {/* Social sign-up options appear ONLY on the Create Account page.
-              These are presentation-only until Google/Apple OAuth is configured. */}
+          {/* SOCIAL SIGNUP OPTIONS */}
           {isSignup && (
             <div className="social-auth-section">
               <div className="social-auth-divider">
@@ -282,12 +284,15 @@ function App() {
               </div>
 
               <div className="social-auth-buttons">
+                {/* GOOGLE */}
                 <button
                   type="button"
                   className="social-auth-button"
                   aria-label="Sign up with Google (not configured yet)"
                   onClick={() =>
-                    setError("Google sign-up will be available after OAuth is configured.")
+                    setError(
+                      "Google sign-up will be available after OAuth is configured."
+                    )
                   }
                 >
                   <svg
@@ -315,12 +320,15 @@ function App() {
                   Google
                 </button>
 
+                {/* APPLE */}
                 <button
                   type="button"
                   className="social-auth-button"
                   aria-label="Sign up with Apple (not configured yet)"
                   onClick={() =>
-                    setError("Apple sign-up will be available after authentication is configured.")
+                    setError(
+                      "Apple sign-up will be available after authentication is configured."
+                    )
                   }
                 >
                   <svg
@@ -339,6 +347,7 @@ function App() {
             </div>
           )}
 
+          {/* SWITCH LOGIN / SIGNUP */}
           <div className="auth-switch">
             {isSignup
               ? "Already have an account?"
@@ -374,8 +383,8 @@ function App() {
           </h2>
 
           <p className="visual-description">
-            Discover which projects best demonstrate your skills. Analyze job
-            descriptions and make your portfolio work smarter.
+            Discover which projects best demonstrate your skills. Analyze
+            job descriptions and make your portfolio work smarter.
           </p>
 
           <div className="visual-card">
@@ -396,10 +405,12 @@ function App() {
               <div className="visual-item-icon blue">
                 <BriefcaseBusiness size={19} />
               </div>
+
               <div className="visual-item-text">
                 <strong>Job requirements</strong>
                 <span>Skills and technologies identified</span>
               </div>
+
               <CheckCircle2 className="success-icon" size={19} />
             </div>
 
@@ -407,10 +418,12 @@ function App() {
               <div className="visual-item-icon purple">
                 <Code2 size={19} />
               </div>
+
               <div className="visual-item-text">
                 <strong>Project portfolio</strong>
                 <span>Projects evaluated against requirements</span>
               </div>
+
               <CheckCircle2 className="success-icon" size={19} />
             </div>
 
@@ -418,10 +431,12 @@ function App() {
               <div className="visual-item-icon gradient">
                 <Target size={19} />
               </div>
+
               <div className="visual-item-text">
                 <strong>Smart recommendations</strong>
                 <span>Relevant projects and skill gaps</span>
               </div>
+
               <Sparkles className="success-icon" size={19} />
             </div>
           </div>
@@ -432,7 +447,10 @@ function App() {
               <span>M</span>
               <span>A</span>
             </div>
-            <p>A smarter way to present your developer portfolio.</p>
+
+            <p>
+              A smarter way to present your developer portfolio.
+            </p>
           </div>
         </div>
       </section>
