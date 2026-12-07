@@ -22,17 +22,24 @@ const menuItems = [
   { name: "Analysis History", icon: History },
 ];
 
-function Sidebar({ activePage, setActivePage, onLogout }) {
+function Sidebar({ activePage, setActivePage, onLogout, user }) {
   return (
     <aside className="dashboard-sidebar">
+      {/* Brand */}
       <div className="sidebar-brand">
         <BrandLogo />
 
-        <button className="sidebar-collapse" title="Collapse sidebar">
+        <button
+          className="sidebar-collapse"
+          type="button"
+          title="Collapse sidebar"
+          aria-label="Collapse sidebar"
+        >
           <ChevronLeft size={18} />
         </button>
       </div>
 
+      {/* Workspace Navigation */}
       <div className="sidebar-section-label">
         WORKSPACE
       </div>
@@ -44,10 +51,14 @@ function Sidebar({ activePage, setActivePage, onLogout }) {
           return (
             <button
               key={item.name}
+              type="button"
               className={`sidebar-link ${
                 activePage === item.name ? "active" : ""
               }`}
               onClick={() => setActivePage(item.name)}
+              aria-current={
+                activePage === item.name ? "page" : undefined
+              }
             >
               <Icon size={19} />
               <span>{item.name}</span>
@@ -56,16 +67,21 @@ function Sidebar({ activePage, setActivePage, onLogout }) {
         })}
       </nav>
 
+      {/* Bottom Navigation */}
       <div className="sidebar-bottom">
         <div className="sidebar-section-label">
           PREFERENCES
         </div>
 
         <button
+          type="button"
           className={`sidebar-link ${
             activePage === "Settings" ? "active" : ""
           }`}
           onClick={() => setActivePage("Settings")}
+          aria-current={
+            activePage === "Settings" ? "page" : undefined
+          }
         >
           <Settings size={19} />
           <span>Settings</span>
@@ -73,18 +89,25 @@ function Sidebar({ activePage, setActivePage, onLogout }) {
 
         <div className="sidebar-divider" />
 
+        {/* User Account */}
         <div className="sidebar-user">
-          <div className="user-avatar">U</div>
+          <div className="user-avatar">
+            {(user?.email?.[0] || "U").toUpperCase()}
+          </div>
 
           <div className="account-info">
             <strong>My Account</strong>
-            <span>ProjectMatch User</span>
+            <span>
+              {user?.email || "ProjectMatch User"}
+            </span>
           </div>
 
           <button
+            type="button"
             className="logout-link"
             onClick={onLogout}
             title="Log out"
+            aria-label="Log out"
           >
             <LogOut size={18} />
           </button>
