@@ -25,6 +25,7 @@ const menuItems = [
 function Sidebar({ activePage, setActivePage, onLogout, user }) {
   return (
     <aside className="dashboard-sidebar">
+
       {/* Brand */}
       <div className="sidebar-brand">
         <BrandLogo />
@@ -69,6 +70,8 @@ function Sidebar({ activePage, setActivePage, onLogout, user }) {
 
       {/* Bottom Navigation */}
       <div className="sidebar-bottom">
+
+        {/* Preferences */}
         <div className="sidebar-section-label">
           PREFERENCES
         </div>
@@ -91,28 +94,40 @@ function Sidebar({ activePage, setActivePage, onLogout, user }) {
 
         {/* User Account */}
         <div className="sidebar-user">
-          <div className="user-avatar">
-            {(user?.email?.[0] || "U").toUpperCase()}
+
+          {/* Account Details */}
+          <div className="sidebar-user-profile">
+
+            <div className="user-avatar">
+              {(user?.email?.[0] || "U").toUpperCase()}
+            </div>
+
+            <div className="account-info">
+              <strong>My Account</strong>
+
+              <span>
+                {user?.email || "ProjectMatch User"}
+              </span>
+            </div>
+
           </div>
 
-          <div className="account-info">
-            <strong>My Account</strong>
-            <span>
-              {user?.email || "ProjectMatch User"}
-            </span>
-          </div>
-
+          {/* Logout Button */}
           <button
             type="button"
             className="logout-link"
             onClick={onLogout}
-            title="Log out"
-            aria-label="Log out"
+            title="Logout"
+            aria-label="Logout"
           >
-            <LogOut size={18} />
+            <LogOut size={17} />
+            <span>Logout</span>
           </button>
+
         </div>
+
       </div>
+
     </aside>
   );
 }
