@@ -30,6 +30,7 @@ import {
 
 import Sidebar from "../components/dashboard/Sidebar";
 import StatCard from "../components/dashboard/StatCard";
+import MyProjects from "./MyProjects";
 
 import "./Dashboard.css";
 
@@ -72,9 +73,6 @@ const activities = [
 ];
 
 const pageDescriptions = {
-  "My Projects":
-    "Manage your portfolio projects, add new projects, and organize your work.",
-
   "Job Analyzer":
     "Analyze job descriptions and discover how well your skills match a role.",
 
@@ -94,11 +92,9 @@ const pageDescriptions = {
 function Dashboard({ user, onLogout }) {
   const [activePage, setActivePage] = useState("Dashboard");
 
-  const username =
-    user?.email?.split("@")[0] || "Developer";
+  const username = user?.email?.split("@")[0] || "Developer";
 
-  const userInitial =
-    (user?.email?.[0] || "U").toUpperCase();
+  const userInitial = (user?.email?.[0] || "U").toUpperCase();
 
   return (
     <div className="dashboard-layout">
@@ -144,11 +140,8 @@ function Dashboard({ user, onLogout }) {
         {/* Main Content */}
         <div className="dashboard-content">
 
+          {/* Dashboard Home */}
           {activePage === "Dashboard" ? (
-
-            /* ==========================
-               DASHBOARD HOME
-            ========================== */
 
             <>
 
@@ -480,6 +473,14 @@ function Dashboard({ user, onLogout }) {
               </footer>
 
             </>
+
+          ) : activePage === "My Projects" ? (
+
+            /* ==========================
+               MY PROJECTS PAGE
+            ========================== */
+
+            <MyProjects />
 
           ) : (
 
