@@ -1,0 +1,562 @@
+
+/* =========================================
+   PROJECTMATCH AI - JOB ANALYZER
+========================================= */
+
+.job-analyzer-page {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  padding-bottom: 30px;
+  color: #1e293b;
+}
+
+/* =========================================
+   PAGE HEADING
+========================================= */
+
+.analyzer-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.analyzer-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #6366f1;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
+
+.analyzer-heading h1,
+.results-heading h2 {
+  font-size: 28px;
+  font-weight: 750;
+  letter-spacing: -0.8px;
+  color: #172033;
+  margin: 0;
+}
+
+.analyzer-heading p,
+.results-heading p {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.7;
+  margin-top: 9px;
+}
+
+/* =========================================
+   INPUT PANEL
+========================================= */
+
+.analyzer-input-panel,
+.analyzer-result-panel {
+  background: #ffffff;
+  border: 1px solid #e8edf4;
+  border-radius: 16px;
+  padding: 25px;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.025);
+}
+
+.analyzer-panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 22px;
+}
+
+.analyzer-heading-icon {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eef2ff;
+  color: #4f46e5;
+  border-radius: 12px;
+}
+
+.analyzer-panel-heading h2 {
+  color: #1e293b;
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.analyzer-panel-heading h3 {
+  color: #1e293b;
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.analyzer-panel-heading p {
+  color: #94a3b8;
+  font-size: 12px;
+  margin: 5px 0 0;
+}
+
+.analyzer-input-panel label {
+  display: block;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 650;
+  margin-bottom: 9px;
+}
+
+.analyzer-input-panel textarea {
+  width: 100%;
+  min-height: 190px;
+  resize: vertical;
+  padding: 16px;
+  border: 1px solid #dce3ed;
+  border-radius: 11px;
+  outline: none;
+  background: #fbfcfe;
+  color: #334155;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.8;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.analyzer-input-panel textarea::placeholder {
+  color: #a0aabd;
+}
+
+.analyzer-input-panel textarea:focus {
+  border-color: #6366f1;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.analyzer-input-panel textarea:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.analyzer-input-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 16px;
+}
+
+.analyzer-input-footer > span {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.analyze-button {
+  min-height: 44px;
+  padding: 0 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(110deg, #4f46e5, #6366f1);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(79, 70, 229, 0.16);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.analyze-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 16px rgba(79, 70, 229, 0.23);
+}
+
+.analyze-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.analyzer-spinner {
+  animation: analyzer-spin 1s linear infinite;
+}
+
+@keyframes analyzer-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================
+   ERROR MESSAGE
+========================================= */
+
+.analyzer-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 16px;
+  padding: 13px 15px;
+  border: 1px solid #fecaca;
+  border-radius: 9px;
+  background: #fef2f2;
+  color: #dc2626;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   RESULTS HEADING
+========================================= */
+
+.analyzer-results {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.results-heading {
+  padding: 4px 0;
+}
+
+.results-heading .analyzer-eyebrow {
+  color: #059669;
+}
+
+/* =========================================
+   STATISTICS CARDS
+========================================= */
+
+.analyzer-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.analyzer-stat-card {
+  padding: 21px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: #ffffff;
+  border: 1px solid #e8edf4;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.025);
+}
+
+.analyzer-stat-icon {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  margin-bottom: 16px;
+}
+
+.analyzer-stat-icon.purple {
+  color: #7c3aed;
+  background: #f3e8ff;
+}
+
+.analyzer-stat-icon.blue {
+  color: #2563eb;
+  background: #dbeafe;
+}
+
+.analyzer-stat-icon.green {
+  color: #059669;
+  background: #d1fae5;
+}
+
+.analyzer-stat-card > span {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.analyzer-stat-card > strong {
+  color: #172033;
+  font-size: 29px;
+  font-weight: 750;
+  letter-spacing: -1px;
+  margin-top: 8px;
+}
+
+.analyzer-stat-card > small {
+  color: #94a3b8;
+  font-size: 11px;
+  margin-top: 5px;
+}
+
+/* =========================================
+   MATCHED AND MISSING SKILLS
+========================================= */
+
+.analyzer-results-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.analyzer-results-grid .analyzer-result-panel {
+  min-width: 0;
+}
+
+.skill-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.skill-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.skill-chip.matched {
+  color: #047857;
+  background: #ecfdf5;
+  border: 1px solid #bbf7d0;
+}
+
+.skill-chip.missing {
+  color: #b45309;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+}
+
+.empty-skill-message {
+  color: #94a3b8;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   PROJECT MATCH RESULTS
+========================================= */
+
+.project-match-panel {
+  padding: 25px;
+}
+
+.project-match-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.project-match-card {
+  padding: 19px;
+  border: 1px solid #e9edf4;
+  border-radius: 12px;
+  background: #fcfdff;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.project-match-card:hover {
+  border-color: #c7d2fe;
+  transform: translateY(-2px);
+}
+
+.project-match-top {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.project-match-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eef2ff;
+  color: #4f46e5;
+  border-radius: 10px;
+}
+
+.project-match-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.project-match-info h4 {
+  color: #1e293b;
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.project-match-info span {
+  display: block;
+  color: #94a3b8;
+  font-size: 11px;
+  margin-top: 5px;
+}
+
+.project-match-score {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+
+.project-match-score strong {
+  color: #4f46e5;
+  font-size: 23px;
+  font-weight: 750;
+}
+
+.project-match-score span {
+  color: #94a3b8;
+  font-size: 10px;
+  margin-top: 2px;
+}
+
+/* Progress Bar */
+
+.match-progress-track {
+  height: 7px;
+  width: 100%;
+  background: #e9edf5;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-top: 17px;
+}
+
+.match-progress-fill {
+  height: 100%;
+  border-radius: 20px;
+  background: linear-gradient(90deg, #4f46e5, #8b5cf6);
+  transition: width 0.5s ease;
+}
+
+/* Project Match Details */
+
+.project-match-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 12px;
+}
+
+.project-match-details span {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 550;
+}
+
+.project-skills-section {
+  margin-top: 19px;
+  padding-top: 15px;
+  border-top: 1px solid #edf0f5;
+}
+
+.project-skills-section > strong {
+  display: block;
+  color: #475569;
+  font-size: 12px;
+  margin-bottom: 11px;
+}
+
+/* =========================================
+   DISCLAIMER
+========================================= */
+
+.analyzer-disclaimer {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 15px 17px;
+  border: 1px solid #e0e7ff;
+  border-radius: 10px;
+  background: #f5f7ff;
+  color: #6366f1;
+}
+
+.analyzer-disclaimer svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.analyzer-disclaimer p {
+  color: #64748b;
+  font-size: 11px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 900px) {
+  .analyzer-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .analyzer-results-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .job-analyzer-page {
+    gap: 18px;
+  }
+
+  .analyzer-heading h1,
+  .results-heading h2 {
+    font-size: 23px;
+  }
+
+  .analyzer-input-panel,
+  .analyzer-result-panel {
+    padding: 17px;
+  }
+
+  .analyzer-stats {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .analyzer-stat-card {
+    padding: 17px;
+  }
+
+  .analyzer-input-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .analyze-button {
+    width: 100%;
+  }
+
+  .project-match-card {
+    padding: 14px;
+  }
+
+  .project-match-score strong {
+    font-size: 19px;
+  }
+
+  .project-match-details {
+    gap: 9px;
+    flex-direction: column;
+  }
+}

@@ -31,6 +31,7 @@ import {
 import Sidebar from "../components/dashboard/Sidebar";
 import StatCard from "../components/dashboard/StatCard";
 import MyProjects from "./MyProjects";
+import JobAnalyzer from "./JobAnalyzer";
 
 import "./Dashboard.css";
 
@@ -73,9 +74,6 @@ const activities = [
 ];
 
 const pageDescriptions = {
-  "Job Analyzer":
-    "Analyze job descriptions and discover how well your skills match a role.",
-
   "Match Results":
     "Explore your project-to-job matching results and compatibility scores.",
 
@@ -476,18 +474,17 @@ function Dashboard({ user, onLogout }) {
 
           ) : activePage === "My Projects" ? (
 
-            /* ==========================
-               MY PROJECTS PAGE
-            ========================== */
-
+            /* My Projects Page */
             <MyProjects />
+
+          ) : activePage === "Job Analyzer" ? (
+
+            /* Job Analyzer Page */
+            <JobAnalyzer />
 
           ) : (
 
-            /* ==========================
-               OTHER WORKSPACE PAGES
-            ========================== */
-
+            /* Other Workspace Pages */
             <section className="dashboard-panel">
 
               <div
