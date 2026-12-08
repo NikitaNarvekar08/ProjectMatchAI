@@ -32,7 +32,7 @@ import Sidebar from "../components/dashboard/Sidebar";
 import StatCard from "../components/dashboard/StatCard";
 import MyProjects from "./MyProjects";
 import JobAnalyzer from "./JobAnalyzer";
-
+import MatchResults from "./MatchResults";
 import "./Dashboard.css";
 
 const matchData = [
@@ -74,9 +74,6 @@ const activities = [
 ];
 
 const pageDescriptions = {
-  "Match Results":
-    "Explore your project-to-job matching results and compatibility scores.",
-
   "Skill Gap Analysis":
     "Identify missing skills and discover what you need to improve.",
 
@@ -482,6 +479,11 @@ function Dashboard({ user, onLogout }) {
             /* Job Analyzer Page */
             <JobAnalyzer />
 
+          ) : activePage === "Match Results" ? (
+
+            /* Match Results Page */
+            <MatchResults />
+
           ) : (
 
             /* Other Workspace Pages */
@@ -510,7 +512,8 @@ function Dashboard({ user, onLogout }) {
                     lineHeight: "1.7",
                   }}
                 >
-                  {pageDescriptions[activePage]}
+                  {pageDescriptions[activePage] ||
+                    "Explore this section of your ProjectMatch AI workspace."}
                 </p>
 
                 <div
