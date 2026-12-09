@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 
 import {
@@ -33,6 +32,7 @@ import StatCard from "../components/dashboard/StatCard";
 import MyProjects from "./MyProjects";
 import JobAnalyzer from "./JobAnalyzer";
 import MatchResults from "./MatchResults";
+import SkillGapAnalysis from "./SkillGapAnalysis";
 import "./Dashboard.css";
 
 const matchData = [
@@ -483,6 +483,11 @@ function Dashboard({ user, onLogout }) {
 
             /* Match Results Page */
             <MatchResults />
+
+          ) : activePage === "Skill Gap Analysis" ? (
+
+            /* Skill Gap Analysis Page */
+            <SkillGapAnalysis />
 
           ) : (
 
