@@ -1,0 +1,370 @@
+
+.analysis-history-page {
+  width: 100%;
+  padding: 10px 4px 30px;
+  color: #172033;
+}
+
+.history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.history-header h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  font-weight: 700;
+  color: #172033;
+}
+
+.history-header p {
+  margin: 0;
+  color: #7b8497;
+  font-size: 14px;
+}
+
+.history-header-icon {
+  width: 55px;
+  height: 55px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #2563eb, #6366f1);
+}
+
+.history-summary {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  width: fit-content;
+  min-width: 230px;
+  padding: 20px 24px;
+  margin-bottom: 22px;
+  background: #ffffff;
+  border: 1px solid #e8ebf2;
+  border-radius: 15px;
+}
+
+.history-summary-icon {
+  width: 45px;
+  height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #4f46e5;
+  background: #eef2ff;
+  border-radius: 12px;
+}
+
+.history-summary h2 {
+  margin: 0 0 5px;
+  font-size: 24px;
+  color: #172033;
+}
+
+.history-summary p {
+  margin: 0;
+  font-size: 12px;
+  color: #7b8497;
+}
+
+.history-search {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  max-width: 430px;
+  padding: 12px 15px;
+  margin-bottom: 22px;
+  background: #ffffff;
+  border: 1px solid #e1e5ed;
+  border-radius: 10px;
+  color: #8992a4;
+}
+
+.history-search:focus-within {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.08);
+}
+
+.history-search input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #374151;
+  font-size: 14px;
+}
+
+.history-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  background: #ffffff;
+  border: 1px solid #e8ebf2;
+  border-radius: 15px;
+}
+
+.history-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.history-table thead {
+  background: #f8f9fc;
+}
+
+.history-table th {
+  padding: 16px;
+  color: #697386;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.history-table td {
+  padding: 17px 16px;
+  border-top: 1px solid #edf0f5;
+  color: #596579;
+  font-size: 13px;
+}
+
+.history-job-description {
+  max-width: 300px;
+  line-height: 1.5;
+  color: #263247;
+  font-weight: 500;
+}
+
+.history-match {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.history-view-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border: 1px solid #dbeafe;
+  border-radius: 8px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.history-view-button:hover {
+  background: #dbeafe;
+}
+
+.history-empty,
+.history-message,
+.history-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 280px;
+  padding: 30px;
+  text-align: center;
+  background: #ffffff;
+  border: 1px solid #e8ebf2;
+  border-radius: 15px;
+  color: #6366f1;
+}
+
+.history-empty h2 {
+  margin: 0;
+  color: #172033;
+  font-size: 20px;
+}
+
+.history-empty p,
+.history-message p,
+.history-error p {
+  max-width: 450px;
+  margin: 0;
+  color: #7b8497;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.history-error {
+  color: #dc2626;
+}
+
+.history-error button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.history-spin {
+  animation: history-rotate 1s linear infinite;
+}
+
+@keyframes history-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.history-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.48);
+}
+
+.history-modal {
+  width: 100%;
+  max-width: 600px;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 25px;
+  background: #ffffff;
+  border-radius: 17px;
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.2);
+}
+
+.history-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.history-modal-header h2 {
+  margin: 0 0 7px;
+  color: #172033;
+  font-size: 21px;
+}
+
+.history-modal-header p {
+  margin: 0;
+  color: #7b8497;
+  font-size: 13px;
+}
+
+.history-close-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 35px;
+  height: 35px;
+  border: none;
+  border-radius: 9px;
+  background: #f1f3f7;
+  color: #596579;
+  cursor: pointer;
+}
+
+.history-detail-score {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  margin-bottom: 22px;
+  border-radius: 12px;
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.history-detail-score div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.history-detail-score strong {
+  font-size: 25px;
+}
+
+.history-detail-score span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.history-detail-section {
+  margin-top: 20px;
+}
+
+.history-detail-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 13px;
+  color: #263247;
+  font-size: 15px;
+}
+
+.history-detail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.history-detail-tags p {
+  color: #7b8497;
+  font-size: 13px;
+}
+
+.history-detail-matched,
+.history-detail-missing {
+  padding: 8px 11px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.history-detail-matched {
+  color: #15803d;
+  background: #f0fdf4;
+  border: 1px solid #dcfce7;
+}
+
+.history-detail-missing {
+  color: #c2410c;
+  background: #fff7ed;
+  border: 1px solid #ffedd5;
+}
+
+@media (max-width: 600px) {
+  .analysis-history-page {
+    padding: 5px 0 25px;
+  }
+
+  .history-header h1 {
+    font-size: 23px;
+  }
+
+  .history-summary {
+    width: 100%;
+  }
+
+  .history-modal {
+    padding: 18px;
+  }
+}

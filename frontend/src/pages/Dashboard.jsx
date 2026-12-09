@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 
 import {
@@ -33,7 +34,10 @@ import MyProjects from "./MyProjects";
 import JobAnalyzer from "./JobAnalyzer";
 import MatchResults from "./MatchResults";
 import SkillGapAnalysis from "./SkillGapAnalysis";
+import AnalysisHistory from "./AnalysisHistory";
+
 import "./Dashboard.css";
+
 
 const matchData = [
   { name: "Mon", score: 65 },
@@ -45,12 +49,14 @@ const matchData = [
   { name: "Sun", score: 85 },
 ];
 
+
 const projectData = [
   { name: "Web Development", value: 5, color: "#2563EB" },
   { name: "AI / Machine Learning", value: 3, color: "#8B5CF6" },
   { name: "Mobile Development", value: 2, color: "#06B6D4" },
   { name: "Other", value: 2, color: "#F59E0B" },
 ];
+
 
 const activities = [
   {
@@ -73,6 +79,7 @@ const activities = [
   },
 ];
 
+
 const pageDescriptions = {
   "Skill Gap Analysis":
     "Identify missing skills and discover what you need to improve.",
@@ -84,12 +91,15 @@ const pageDescriptions = {
     "Manage your account preferences and ProjectMatch AI settings.",
 };
 
+
 function Dashboard({ user, onLogout }) {
+
   const [activePage, setActivePage] = useState("Dashboard");
 
   const username = user?.email?.split("@")[0] || "Developer";
 
   const userInitial = (user?.email?.[0] || "U").toUpperCase();
+
 
   return (
     <div className="dashboard-layout">
@@ -101,6 +111,7 @@ function Dashboard({ user, onLogout }) {
         onLogout={onLogout}
         user={user}
       />
+
 
       {/* Main Dashboard */}
       <main className="dashboard-main">
@@ -119,7 +130,9 @@ function Dashboard({ user, onLogout }) {
             <kbd>Ctrl K</kbd>
           </div>
 
+
           <div className="dashboard-header-user">
+
             <div className="header-user-info">
               <strong>{username}</strong>
               <span>Developer Account</span>
@@ -128,9 +141,11 @@ function Dashboard({ user, onLogout }) {
             <div className="header-avatar">
               {userInitial}
             </div>
+
           </div>
 
         </header>
+
 
         {/* Main Content */}
         <div className="dashboard-content">
@@ -144,6 +159,7 @@ function Dashboard({ user, onLogout }) {
               <section className="dashboard-welcome">
 
                 <div>
+
                   <div className="welcome-label">
                     <Sparkles size={15} />
                     YOUR CAREER WORKSPACE
@@ -157,7 +173,9 @@ function Dashboard({ user, onLogout }) {
                     Here's what's happening with your
                     projects and opportunities.
                   </p>
+
                 </div>
+
 
                 <button
                   className="dashboard-primary-button"
@@ -168,6 +186,7 @@ function Dashboard({ user, onLogout }) {
                 </button>
 
               </section>
+
 
               {/* Statistics Cards */}
               <section className="dashboard-stats">
@@ -210,6 +229,7 @@ function Dashboard({ user, onLogout }) {
 
               </section>
 
+
               {/* Charts Section */}
               <section className="dashboard-chart-grid">
 
@@ -217,8 +237,10 @@ function Dashboard({ user, onLogout }) {
                 <div className="dashboard-panel">
 
                   <div className="panel-heading">
+
                     <div>
                       <h3>Matching Activity</h3>
+
                       <p>
                         Your job matching performance this week
                       </p>
@@ -227,7 +249,9 @@ function Dashboard({ user, onLogout }) {
                     <span className="panel-period">
                       Last 7 days
                     </span>
+
                   </div>
+
 
                   <div className="chart-container">
 
@@ -235,6 +259,7 @@ function Dashboard({ user, onLogout }) {
                       width="100%"
                       height="100%"
                     >
+
                       <BarChart data={matchData}>
 
                         <CartesianGrid
@@ -264,20 +289,26 @@ function Dashboard({ user, onLogout }) {
                         />
 
                       </BarChart>
+
                     </ResponsiveContainer>
 
                   </div>
+
                 </div>
+
 
                 {/* Project Categories */}
                 <div className="dashboard-panel">
 
                   <div className="panel-heading">
+
                     <div>
                       <h3>Project Categories</h3>
                       <p>Your portfolio distribution</p>
                     </div>
+
                   </div>
+
 
                   <div className="category-chart">
 
@@ -285,6 +316,7 @@ function Dashboard({ user, onLogout }) {
                       width="100%"
                       height="100%"
                     >
+
                       <PieChart>
 
                         <Pie
@@ -295,26 +327,32 @@ function Dashboard({ user, onLogout }) {
                           outerRadius={82}
                           paddingAngle={4}
                         >
+
                           {projectData.map((entry) => (
                             <Cell
                               key={entry.name}
                               fill={entry.color}
                             />
                           ))}
+
                         </Pie>
 
                         <Tooltip />
 
                       </PieChart>
+
                     </ResponsiveContainer>
+
 
                     <div className="category-legend">
 
                       {projectData.map((item) => (
+
                         <div
                           className="legend-item"
                           key={item.name}
                         >
+
                           <span
                             className="legend-dot"
                             style={{
@@ -325,14 +363,19 @@ function Dashboard({ user, onLogout }) {
                           <span>{item.name}</span>
 
                           <strong>{item.value}</strong>
+
                         </div>
+
                       ))}
 
                     </div>
+
                   </div>
+
                 </div>
 
               </section>
+
 
               {/* Recent Activity and Quick Actions */}
               <section className="dashboard-bottom-grid">
@@ -341,12 +384,15 @@ function Dashboard({ user, onLogout }) {
                 <div className="dashboard-panel activity-panel">
 
                   <div className="panel-heading">
+
                     <div>
                       <h3>Recent Activity</h3>
+
                       <p>
                         Your latest project updates and analysis
                       </p>
                     </div>
+
 
                     <button
                       className="view-all-button"
@@ -357,11 +403,14 @@ function Dashboard({ user, onLogout }) {
                       View all
                       <ArrowUpRight size={15} />
                     </button>
+
                   </div>
+
 
                   <div className="activity-list">
 
                     {activities.map((activity) => (
+
                       <div
                         className="activity-item"
                         key={activity.title}
@@ -386,20 +435,26 @@ function Dashboard({ user, onLogout }) {
                         </span>
 
                       </div>
+
                     ))}
 
                   </div>
+
                 </div>
+
 
                 {/* Quick Actions */}
                 <div className="dashboard-panel quick-actions-panel">
 
                   <div className="panel-heading">
+
                     <div>
                       <h3>Quick Actions</h3>
                       <p>What would you like to do?</p>
                     </div>
+
                   </div>
+
 
                   <button
                     className="quick-action"
@@ -407,6 +462,7 @@ function Dashboard({ user, onLogout }) {
                       setActivePage("My Projects")
                     }
                   >
+
                     <div className="quick-action-icon blue">
                       <Plus size={19} />
                     </div>
@@ -417,7 +473,9 @@ function Dashboard({ user, onLogout }) {
                     </div>
 
                     <ArrowUpRight size={17} />
+
                   </button>
+
 
                   <button
                     className="quick-action"
@@ -425,6 +483,7 @@ function Dashboard({ user, onLogout }) {
                       setActivePage("Job Analyzer")
                     }
                   >
+
                     <div className="quick-action-icon purple">
                       <FileSearch size={19} />
                     </div>
@@ -437,7 +496,9 @@ function Dashboard({ user, onLogout }) {
                     </div>
 
                     <ArrowUpRight size={17} />
+
                   </button>
+
 
                   <button
                     className="quick-action"
@@ -445,6 +506,7 @@ function Dashboard({ user, onLogout }) {
                       setActivePage("Skill Gap Analysis")
                     }
                   >
+
                     <div className="quick-action-icon green">
                       <TrendingUp size={19} />
                     </div>
@@ -455,11 +517,13 @@ function Dashboard({ user, onLogout }) {
                     </div>
 
                     <ArrowUpRight size={17} />
+
                   </button>
 
                 </div>
 
               </section>
+
 
               {/* Footer */}
               <footer className="dashboard-footer">
@@ -469,25 +533,36 @@ function Dashboard({ user, onLogout }) {
 
             </>
 
+
           ) : activePage === "My Projects" ? (
 
             /* My Projects Page */
             <MyProjects />
+
 
           ) : activePage === "Job Analyzer" ? (
 
             /* Job Analyzer Page */
             <JobAnalyzer />
 
+
           ) : activePage === "Match Results" ? (
 
             /* Match Results Page */
             <MatchResults />
 
+
           ) : activePage === "Skill Gap Analysis" ? (
 
             /* Skill Gap Analysis Page */
             <SkillGapAnalysis />
+
+
+          ) : activePage === "Analysis History" ? (
+
+            /* Analysis History Page */
+            <AnalysisHistory />
+
 
           ) : (
 
@@ -506,9 +581,11 @@ function Dashboard({ user, onLogout }) {
                   PROJECTMATCH AI WORKSPACE
                 </div>
 
+
                 <h1 style={{ marginTop: "20px" }}>
                   {activePage}
                 </h1>
+
 
                 <p
                   style={{
@@ -521,6 +598,7 @@ function Dashboard({ user, onLogout }) {
                     "Explore this section of your ProjectMatch AI workspace."}
                 </p>
 
+
                 <div
                   style={{
                     marginTop: "24px",
@@ -529,6 +607,7 @@ function Dashboard({ user, onLogout }) {
                     borderRadius: "12px",
                   }}
                 >
+
                   <strong>Coming soon</strong>
 
                   <p
@@ -541,7 +620,9 @@ function Dashboard({ user, onLogout }) {
                     We're building this feature
                     for your ProjectMatch AI workspace.
                   </p>
+
                 </div>
+
 
                 <button
                   className="dashboard-primary-button"
@@ -567,5 +648,6 @@ function Dashboard({ user, onLogout }) {
     </div>
   );
 }
+
 
 export default Dashboard;
