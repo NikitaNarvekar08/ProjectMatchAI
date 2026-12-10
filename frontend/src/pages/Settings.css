@@ -1,0 +1,313 @@
+
+.settings-page {
+  width: 100%;
+  padding: 28px;
+  color: #1e293b;
+}
+
+.settings-header {
+  margin-bottom: 28px;
+}
+
+.settings-header h1 {
+  font-size: 27px;
+  font-weight: 700;
+  margin: 0 0 7px;
+  color: #172033;
+}
+
+.settings-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.settings-card {
+  background: #ffffff;
+  border: 1px solid #e8edf5;
+  border-radius: 16px;
+  padding: 26px;
+  max-width: 850px;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.03);
+}
+
+.settings-card-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #edf0f5;
+  margin-bottom: 24px;
+}
+
+.settings-icon {
+  width: 45px;
+  height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  color: #2563eb;
+  background: #eff6ff;
+}
+
+.settings-card-header h2 {
+  margin: 0 0 5px;
+  font-size: 17px;
+  font-weight: 650;
+  color: #1e293b;
+}
+
+.settings-card-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.profile-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.profile-avatar {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #2563eb, #6366f1);
+  color: #ffffff;
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.profile-field {
+  width: 100%;
+  max-width: 550px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profile-field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.profile-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #dce3ed;
+  border-radius: 9px;
+  outline: none;
+  font-size: 14px;
+  color: #1e293b;
+  background: #ffffff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.profile-field input:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.profile-field input:disabled {
+  background: #f8fafc;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+.profile-field small {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.profile-actions {
+  width: 100%;
+  max-width: 550px;
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 5px;
+}
+
+.profile-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 19px;
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.profile-actions button:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.profile-actions button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.settings-success {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #15803d;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  padding: 11px 13px;
+  border-radius: 8px;
+  font-size: 13px;
+  width: 100%;
+  max-width: 524px;
+}
+
+.settings-error {
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  padding: 11px 13px;
+  border-radius: 8px;
+  font-size: 13px;
+  width: 100%;
+  max-width: 524px;
+}
+
+.settings-loading {
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.spin {
+  animation: settings-spin 1s linear infinite;
+}
+
+@keyframes settings-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 768px) {
+  .settings-page {
+    padding: 18px;
+  }
+
+  .settings-card {
+    padding: 19px;
+  }
+
+  .profile-actions {
+    justify-content: stretch;
+  }
+
+  .profile-actions button {
+    width: 100%;
+  }
+}
+
+/* =====================================
+   ACCOUNT SECURITY SECTION
+===================================== */
+
+.security-card {
+  margin-top: 24px;
+}
+
+.security-icon {
+  color: #7c3aed;
+  background: #f5f3ff;
+}
+
+/* Password input container */
+
+.password-input-wrapper {
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 13px;
+  border: 1px solid #dce3ed;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #94a3b8;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.password-input-wrapper:focus-within {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.password-input-wrapper input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: 12px 0;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  color: #1e293b;
+  font-size: 14px;
+}
+
+.password-input-wrapper input:focus {
+  border: none;
+  box-shadow: none;
+}
+
+.password-input-wrapper input::placeholder {
+  color: #94a3b8;
+}
+
+.password-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  border-radius: 5px;
+}
+
+.password-toggle:hover {
+  color: #2563eb;
+  background: #eff6ff;
+}
+
+.security-card .profile-form {
+  gap: 22px;
+}
+
+/* Responsive layout */
+
+@media (max-width: 768px) {
+  .security-card {
+    margin-top: 18px;
+  }
+
+  .password-input-wrapper {
+    gap: 8px;
+  }
+}

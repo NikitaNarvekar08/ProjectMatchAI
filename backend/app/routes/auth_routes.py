@@ -5,7 +5,12 @@ from bson import ObjectId
 from fastapi import APIRouter, HTTPException, Request, Depends
 from pymongo.errors import DuplicateKeyError
 
-from app.models.user import UserRegister, UserLogin
+from app.models.user import (
+    UserRegister,
+    UserLogin,
+    UserProfileUpdate,
+    UserPasswordUpdate
+)
 from app.services.auth_service import (
     hash_password,
     verify_password,
@@ -93,6 +98,7 @@ async def login(user: UserLogin, request: Request):
     }
 
 
+
 @router.get("/me")
 async def get_me(
     request: Request,
@@ -112,7 +118,103 @@ async def get_me(
         )
 
     return {
+    "user": {
         "id": str(user["_id"]),
+        "full_name": user.get("full_name", ""),
         "email": user["email"],
         "created_at": user.get("created_at")
     }
+}
+
+@router.put("/profile")
+async def update_profile(
+    profile: UserProfileUpdate,
+    request: Request,
+    email: str = Depends(get_current_user)
+):
+    database = request.app.state.database
+
+    result = await database.users.update_one(
+        {"email": email},
+        {
+            "$set": {
+                "full_name": profile.full_name
+            }
+        }
+    )
+
+    if result.matched_count == 0:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
+
+    user = await database.users.find_one(
+        {"email": email},
+        {"password_hash": 0}
+    )
+
+    return {
+        "message": "Profile updated successfully",
+        "user": {
+            "id": str(user["_id"]),
+            "full_name": user.get("full_name", ""),
+            "email": user["email"],
+            "created_at": user.get("created_at")
+        }
+    }
+
+@router.put("/change-password")
+async def change_password(
+    password_data: UserPasswordUpdate,
+    request: Request,
+    email: str = Depends(get_current_user)
+):
+    database = request.app.state.database
+
+    # Find the logged-in user
+    user = await database.users.find_one(
+        {"email": email}
+    )
+
+    if not user:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
+
+    # Verify the current password
+    if not verify_password(
+        password_data.current_password,
+        user["password_hash"]
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Current password is incorrect"
+        )
+
+    # Prevent using the same password again
+    if password_data.current_password == password_data.new_password:
+        raise HTTPException(
+            status_code=400,
+            detail="New password must be different from current password"
+        )
+
+    # Hash and save the new password
+    new_password_hash = hash_password(
+        password_data.new_password
+    )
+
+    await database.users.update_one(
+        {"email": email},
+        {
+            "$set": {
+                "password_hash": new_password_hash
+            }
+        }
+    )
+
+    return {
+        "message": "Password changed successfully"
+    }
+
