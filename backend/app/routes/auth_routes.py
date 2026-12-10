@@ -9,7 +9,8 @@ from app.models.user import (
     UserRegister,
     UserLogin,
     UserProfileUpdate,
-    UserPasswordUpdate
+    UserPasswordUpdate,
+    UserPreferencesUpdate
 )
 from app.services.auth_service import (
     hash_password,
@@ -216,5 +217,68 @@ async def change_password(
 
     return {
         "message": "Password changed successfully"
+    }
+
+@router.get("/preferences")
+async def get_preferences(
+    request: Request,
+    email: str = Depends(get_current_user)
+):
+    database = request.app.state.database
+
+    user = await database.users.find_one(
+        {"email": email},
+        {"preferences": 1}
+    )
+
+    if not user:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
+
+    preferences = user.get("preferences", {})
+
+    return {
+        "preferences": {
+            "email_notifications": preferences.get(
+                "email_notifications", True
+            ),
+            "job_match_updates": preferences.get(
+                "job_match_updates", True
+            ),
+            "skill_reminders": preferences.get(
+                "skill_reminders", True
+            )
+        }
+    }
+
+
+@router.put("/preferences")
+async def update_preferences(
+    preferences: UserPreferencesUpdate,
+    request: Request,
+    email: str = Depends(get_current_user)
+):
+    database = request.app.state.database
+
+    result = await database.users.update_one(
+        {"email": email},
+        {
+            "$set": {
+                "preferences": preferences.model_dump()
+            }
+        }
+    )
+
+    if result.matched_count == 0:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
+
+    return {
+        "message": "Preferences updated successfully",
+        "preferences": preferences.model_dump()
     }
 

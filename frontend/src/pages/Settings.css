@@ -311,3 +311,154 @@
     gap: 8px;
   }
 }
+
+/* =====================================
+   PREFERENCES & NOTIFICATIONS SECTION
+===================================== */
+
+.preferences-card {
+  margin-top: 24px;
+}
+
+.preference-list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.preference-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 19px 4px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.preference-item:first-child {
+  padding-top: 0;
+}
+
+.preference-item:last-child {
+  border-bottom: none;
+}
+
+.preference-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.preference-item-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  color: #2563eb;
+  background: #eff6ff;
+}
+
+.preference-info h3 {
+  margin: 0 0 5px;
+  font-size: 14px;
+  font-weight: 650;
+  color: #1e293b;
+}
+
+.preference-info p {
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Toggle switch */
+
+.preference-toggle {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  cursor: pointer;
+}
+
+.preference-toggle input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.toggle-switch {
+  position: relative;
+  display: block;
+  width: 46px;
+  height: 25px;
+  border-radius: 20px;
+  background: #cbd5e1;
+  transition: background 0.25s ease;
+}
+
+.toggle-switch::before {
+  content: "";
+  position: absolute;
+  width: 19px;
+  height: 19px;
+  left: 3px;
+  top: 3px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2);
+  transition: transform 0.25s ease;
+}
+
+.preference-toggle input:checked + .toggle-switch {
+  background: #2563eb;
+}
+
+.preference-toggle input:checked + .toggle-switch::before {
+  transform: translateX(21px);
+}
+
+.preference-toggle input:focus-visible + .toggle-switch {
+  outline: 3px solid rgba(37, 99, 235, 0.2);
+  outline-offset: 3px;
+}
+
+.preference-toggle:hover .toggle-switch {
+  filter: brightness(0.96);
+}
+
+/* Preferences responsive layout */
+
+@media (max-width: 768px) {
+  .preferences-card {
+    margin-top: 18px;
+  }
+
+  .preference-item {
+    gap: 12px;
+    padding: 17px 0;
+  }
+
+  .preference-info {
+    gap: 10px;
+  }
+
+  .preference-item-icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .preference-info h3 {
+    font-size: 13px;
+  }
+
+  .preference-info p {
+    font-size: 11px;
+  }
+}
+

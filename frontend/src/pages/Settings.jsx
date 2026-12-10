@@ -9,12 +9,17 @@ import {
   LockKeyhole,
   Eye,
   EyeOff,
+  Bell,
+  BriefcaseBusiness,
+  Lightbulb,
 } from "lucide-react";
 
 import {
   getProfile,
   updateProfile,
   changePassword,
+  getPreferences,
+  updatePreferences,
 } from "../services/profileService";
 
 import "./Settings.css";
@@ -41,8 +46,20 @@ function Settings() {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
+  // Preferences state
+  const [preferences, setPreferences] = useState({
+    email_notifications: true,
+    job_match_updates: true,
+    skill_reminders: true,
+  });
+
+  const [savingPreferences, setSavingPreferences] = useState(false);
+  const [preferencesMessage, setPreferencesMessage] = useState("");
+  const [preferencesError, setPreferencesError] = useState("");
+
+  // Load profile and preferences
   useEffect(() => {
-    const loadProfile = async () => {
+    const loadSettings = async () => {
       try {
         const data = await getProfile();
         setProfile(data);
@@ -51,14 +68,33 @@ function Settings() {
         setError(
           err.response?.data?.detail || "Unable to load your profile."
         );
+      }
+
+      try {
+        const savedPreferences = await getPreferences();
+
+        setPreferences({
+          email_notifications:
+            savedPreferences.email_notifications ?? true,
+          job_match_updates:
+            savedPreferences.job_match_updates ?? true,
+          skill_reminders:
+            savedPreferences.skill_reminders ?? true,
+        });
+      } catch (err) {
+        setPreferencesError(
+          err.response?.data?.detail ||
+            "Unable to load your preferences."
+        );
       } finally {
         setLoading(false);
       }
     };
 
-    loadProfile();
+    loadSettings();
   }, []);
 
+  // Save profile
   const handleSave = async (e) => {
     e.preventDefault();
     setMessage("");
@@ -86,6 +122,7 @@ function Settings() {
     }
   };
 
+  // Change password
   const handleChangePassword = async (e) => {
     e.preventDefault();
 
@@ -108,7 +145,9 @@ function Settings() {
     }
 
     if (currentPassword === newPassword) {
-      setPasswordError("New password must be different from current password.");
+      setPasswordError(
+        "New password must be different from current password."
+      );
       return;
     }
 
@@ -133,6 +172,41 @@ function Settings() {
       );
     } finally {
       setChangingPassword(false);
+    }
+  };
+
+  // Handle preference toggle
+  const handlePreferenceChange = (key) => {
+    setPreferences((previous) => ({
+      ...previous,
+      [key]: !previous[key],
+    }));
+
+    setPreferencesMessage("");
+    setPreferencesError("");
+  };
+
+  // Save preferences to MongoDB
+  const handleSavePreferences = async () => {
+    setPreferencesMessage("");
+    setPreferencesError("");
+
+    try {
+      setSavingPreferences(true);
+
+      const response = await updatePreferences(preferences);
+
+      setPreferences(response.preferences);
+      setPreferencesMessage(
+        response.message || "Preferences saved successfully!"
+      );
+    } catch (err) {
+      setPreferencesError(
+        err.response?.data?.detail ||
+          "Unable to save your preferences."
+      );
+    } finally {
+      setSavingPreferences(false);
     }
   };
 
@@ -224,6 +298,122 @@ function Settings() {
             </button>
           </div>
         </form>
+      </section>
+
+      {/* Preferences & Notifications */}
+      <section className="settings-card preferences-card">
+        <div className="settings-card-header">
+          <div className="settings-icon">
+            <Bell size={21} />
+          </div>
+
+          <div>
+            <h2>Preferences & Notifications</h2>
+            <p>Choose which updates and reminders you want to receive.</p>
+          </div>
+        </div>
+
+        <div className="preference-list">
+          <div className="preference-item">
+            <div className="preference-info">
+              <div className="preference-item-icon">
+                <Bell size={19} />
+              </div>
+              <div>
+                <h3>Email Notifications</h3>
+                <p>Enable or disable email notification preferences.</p>
+              </div>
+            </div>
+
+            <label className="preference-toggle">
+              <input
+                type="checkbox"
+                checked={preferences.email_notifications}
+                onChange={() =>
+                  handlePreferenceChange("email_notifications")
+                }
+              />
+              <span className="toggle-switch"></span>
+            </label>
+          </div>
+
+          <div className="preference-item">
+            <div className="preference-info">
+              <div className="preference-item-icon">
+                <BriefcaseBusiness size={19} />
+              </div>
+              <div>
+                <h3>Job Match Updates</h3>
+                <p>Keep track of updates related to job matching.</p>
+              </div>
+            </div>
+
+            <label className="preference-toggle">
+              <input
+                type="checkbox"
+                checked={preferences.job_match_updates}
+                onChange={() =>
+                  handlePreferenceChange("job_match_updates")
+                }
+              />
+              <span className="toggle-switch"></span>
+            </label>
+          </div>
+
+          <div className="preference-item">
+            <div className="preference-info">
+              <div className="preference-item-icon">
+                <Lightbulb size={19} />
+              </div>
+              <div>
+                <h3>Skill Improvement Reminders</h3>
+                <p>Receive preferences for reminders about skill improvement.</p>
+              </div>
+            </div>
+
+            <label className="preference-toggle">
+              <input
+                type="checkbox"
+                checked={preferences.skill_reminders}
+                onChange={() =>
+                  handlePreferenceChange("skill_reminders")
+                }
+              />
+              <span className="toggle-switch"></span>
+            </label>
+          </div>
+        </div>
+
+        {preferencesMessage && (
+          <div className="settings-success">
+            <CheckCircle size={17} />
+            {preferencesMessage}
+          </div>
+        )}
+
+        {preferencesError && (
+          <div className="settings-error">{preferencesError}</div>
+        )}
+
+        <div className="profile-actions">
+          <button
+            type="button"
+            onClick={handleSavePreferences}
+            disabled={savingPreferences}
+          >
+            {savingPreferences ? (
+              <>
+                <LoaderCircle size={17} className="spin" />
+                Saving...
+              </>
+            ) : (
+              <>
+                <Save size={17} />
+                Save Preferences
+              </>
+            )}
+          </button>
+        </div>
       </section>
 
       {/* Account Security */}

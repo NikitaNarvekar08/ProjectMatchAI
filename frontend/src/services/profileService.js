@@ -28,3 +28,14 @@ export const changePassword = async (
 
   return response.data;
 };
+// Get the user's saved preferences
+export const getPreferences = async () => {
+  const response = await api.get("/api/auth/preferences");
+  return response.data.preferences;
+};
+
+// Update the user's preferences
+export const updatePreferences = async (preferences) => {
+  const response = await api.put("/api/auth/preferences", preferences);
+  return response.data;
+};

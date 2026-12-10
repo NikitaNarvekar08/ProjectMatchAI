@@ -46,3 +46,10 @@ class UserPasswordUpdate(BaseModel):
     current_password: str = Field(min_length=1)
     new_password: str = Field(min_length=8)
 
+
+class UserPreferencesUpdate(BaseModel):
+    email_notifications: bool = True
+    job_match_updates: bool = True
+    skill_reminders: bool = True
+
+
