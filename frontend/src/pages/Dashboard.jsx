@@ -88,8 +88,13 @@ function Dashboard({ user, onLogout }) {
   const [loading, setLoading] = useState(true);
   const [dashboardError, setDashboardError] = useState("");
 
-  // Fetch dashboard information from FastAPI
+  // Fetch dashboard information whenever the Dashboard page is opened
   useEffect(() => {
+    // Do not fetch dashboard data while another workspace page is open.
+    if (activePage !== "Dashboard") {
+      return;
+    }
+
     const fetchDashboardData = async () => {
       try {
         setLoading(true);
@@ -108,7 +113,7 @@ function Dashboard({ user, onLogout }) {
 
         setDashboardError(
           error.response?.data?.detail ||
-            "Unable to load dashboard data. Please refresh the page."
+            "Unable to load dashboard data. Please try again."
         );
       } finally {
         setLoading(false);
@@ -116,7 +121,7 @@ function Dashboard({ user, onLogout }) {
     };
 
     fetchDashboardData();
-  }, []);
+  }, [activePage]);
 
   const username = user?.email?.split("@")[0] || "Developer";
   const userInitial = (user?.email?.[0] || "U").toUpperCase();
