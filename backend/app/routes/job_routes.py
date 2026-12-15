@@ -275,16 +275,16 @@ async def get_job_analysis_history(
 
     for analysis in analyses:
         history.append({
-    "analysis_id": str(analysis["_id"]),
-    "job_description": analysis["job_description"],
-    "total_projects_analyzed": analysis["total_projects_analyzed"],
-    "total_job_skills": analysis["total_job_skills"],
-    "portfolio_skill_match": analysis["portfolio_skill_match"],
-    "matched_portfolio_skills": analysis["matched_portfolio_skills"],
-    "missing_portfolio_skills": analysis["missing_portfolio_skills"],
-    "project_results": analysis.get("project_results", []),
-    "analyzed_at": analysis["created_at"].isoformat()
-})
+            "analysis_id": str(analysis["_id"]),
+            "job_description": analysis["job_description"],
+            "total_projects_analyzed": analysis["total_projects_analyzed"],
+            "total_job_skills": analysis["total_job_skills"],
+            "portfolio_skill_match": analysis["portfolio_skill_match"],
+            "matched_portfolio_skills": analysis["matched_portfolio_skills"],
+            "missing_portfolio_skills": analysis["missing_portfolio_skills"],
+            "project_results": analysis.get("project_results", []),
+            "analyzed_at": analysis["created_at"].isoformat()
+        })
 
     return {
         "total_analyses": len(history),
@@ -335,3 +335,45 @@ async def get_job_analysis_details(
     analysis.pop("owner_email", None)
 
     return analysis
+
+
+# --------------------------------------------------
+# DELETE: Delete one saved job analysis
+# --------------------------------------------------
+
+@router.delete("/history/{analysis_id}")
+async def delete_job_analysis(
+    analysis_id: str,
+    request: Request,
+    current_user: str = Depends(get_current_user)
+):
+
+    database = request.app.state.database
+
+    # Validate MongoDB ObjectId
+    try:
+        object_id = ObjectId(analysis_id)
+
+    except (InvalidId, TypeError):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid analysis ID."
+        )
+
+    # Delete only the analysis belonging to the logged-in user
+    result = await database.job_analyses.delete_one({
+        "_id": object_id,
+        "owner_email": current_user
+    })
+
+    # Check whether the analysis was found
+    if result.deleted_count == 0:
+        raise HTTPException(
+            status_code=404,
+            detail="Analysis not found."
+        )
+
+    return {
+        "message": "Job analysis deleted successfully.",
+        "analysis_id": analysis_id
+    }

@@ -505,3 +505,124 @@
     padding: 18px;
   }
 }
+
+/* =========================================
+   DELETE SAVED ANALYSIS
+========================================= */
+
+.match-history-item {
+  position: relative;
+  padding-right: 42px;
+}
+
+.match-history-select {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 0;
+  text-align: left;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.match-delete-button {
+  position: absolute;
+  top: 17px;
+  right: 12px;
+  width: 29px;
+  height: 29px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.match-delete-button:hover {
+  color: #dc2626;
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.match-delete-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   PDF DOWNLOAD BUTTON
+========================================= */
+
+.match-detail-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.match-pdf-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 13px;
+  flex-shrink: 0;
+  border: 1px solid #c7d2fe;
+  border-radius: 8px;
+  background: #eef2ff;
+  color: #4338ca;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.match-pdf-button:hover {
+  background: #e0e7ff;
+  border-color: #a5b4fc;
+}
+
+.match-pdf-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   SUCCESS MESSAGE
+========================================= */
+
+.match-success {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 15px;
+  border: 1px solid #bbf7d0;
+  border-radius: 9px;
+  background: #f0fdf4;
+  color: #15803d;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.match-success svg {
+  flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  .match-detail-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .match-pdf-button {
+    width: 100%;
+  }
+}
