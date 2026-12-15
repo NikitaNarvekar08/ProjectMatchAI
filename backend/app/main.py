@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from app.routes.notification_routes import router as notification_router
+
 from app.database.connection import (
     connect_to_mongodb,
     close_mongodb_connection,
@@ -13,6 +13,7 @@ from app.database.connection import (
 from app.routes.auth_routes import router as auth_router
 from app.routes.project_routes import router as project_router
 from app.routes.job_routes import router as job_router
+from app.routes.notification_routes import router as notification_router
 
 
 @asynccontextmanager
@@ -40,10 +41,12 @@ app = FastAPI(
 )
 
 
+# CORS Configuration
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "http://localhost:5173"
+        "http://localhost:5173",
+        "http://127.0.0.1:5173"
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -74,12 +77,14 @@ app.include_router(
     tags=["Job Analyzer"]
 )
 
+
 # Notification routes
 app.include_router(
     notification_router,
     prefix="/api/notifications",
     tags=["Notifications"]
 )
+
 
 @app.get("/")
 async def home():
