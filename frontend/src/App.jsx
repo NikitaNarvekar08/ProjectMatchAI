@@ -38,10 +38,10 @@ function App() {
       try {
         const response = await api.get("/api/auth/me");
         setUser(response.data.user);
-      } catch (err) {
-        localStorage.removeItem("projectmatch_token");
-        setUser(null);
-      } finally {
+      } catch {
+  localStorage.removeItem("projectmatch_token");
+  setUser(null);
+} finally {
         setCheckingSession(false);
       }
     };

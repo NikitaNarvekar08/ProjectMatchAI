@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import api from "../services/api";
 
@@ -101,7 +101,6 @@ function Dashboard({ user, onLogout }) {
 
   // Fetch dashboard information whenever the Dashboard page is opened
   useEffect(() => {
-    // Do not fetch dashboard data while another workspace page is open.
     if (activePage !== "Dashboard") {
       return;
     }
@@ -135,7 +134,7 @@ function Dashboard({ user, onLogout }) {
   }, [activePage]);
 
   // Fetch notifications belonging to the logged-in user
-  const fetchNotifications = async () => {
+  const fetchNotifications = useCallback(async () => {
     try {
       setNotificationLoading(true);
       setNotificationError("");
@@ -146,6 +145,7 @@ function Dashboard({ user, onLogout }) {
       setUnreadCount(response.data.unread_count || 0);
     } catch (error) {
       console.error("Notification loading error:", error);
+
       setNotificationError(
         error.response?.data?.detail ||
           "Unable to load notifications. Please try again."
@@ -153,12 +153,16 @@ function Dashboard({ user, onLogout }) {
     } finally {
       setNotificationLoading(false);
     }
-  };
+  }, []);
 
   // Load notifications when the dashboard component mounts
   useEffect(() => {
-    fetchNotifications();
-  }, []);
+    const timer = setTimeout(() => {
+      fetchNotifications();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [fetchNotifications]);
 
   // Mark a notification as read
   const handleMarkAsRead = async (notificationId) => {
@@ -167,6 +171,7 @@ function Dashboard({ user, onLogout }) {
       await fetchNotifications();
     } catch (error) {
       console.error("Mark notification as read error:", error);
+
       setNotificationError(
         error.response?.data?.detail ||
           "Unable to mark this notification as read."
@@ -181,6 +186,7 @@ function Dashboard({ user, onLogout }) {
       await fetchNotifications();
     } catch (error) {
       console.error("Delete notification error:", error);
+
       setNotificationError(
         error.response?.data?.detail ||
           "Unable to delete this notification."
@@ -339,12 +345,10 @@ function Dashboard({ user, onLogout }) {
         <header className="dashboard-header">
           <div className="dashboard-search">
             <FileSearch size={18} />
-
             <input
               type="text"
               placeholder="Search projects, skills, jobs..."
             />
-
             <kbd>Ctrl K</kbd>
           </div>
 
@@ -433,6 +437,7 @@ function Dashboard({ user, onLogout }) {
                       <strong style={{ fontSize: "15px" }}>
                         Notifications
                       </strong>
+
                       <p
                         style={{
                           fontSize: "12px",
@@ -467,7 +472,11 @@ function Dashboard({ user, onLogout }) {
                     ) : notificationError ? (
                       <p
                         role="alert"
-                        style={{ padding: "20px", color: "#DC2626", fontSize: "13px" }}
+                        style={{
+                          padding: "20px",
+                          color: "#DC2626",
+                          fontSize: "13px",
+                        }}
                       >
                         {notificationError}
                       </p>
@@ -489,7 +498,9 @@ function Dashboard({ user, onLogout }) {
                           style={{
                             padding: "14px",
                             borderBottom: "1px solid #F1F5F9",
-                            background: notification.is_read ? "#FFFFFF" : "#EFF6FF",
+                            background: notification.is_read
+                              ? "#FFFFFF"
+                              : "#EFF6FF",
                           }}
                         >
                           <div
@@ -502,6 +513,7 @@ function Dashboard({ user, onLogout }) {
                             <strong style={{ fontSize: "13px" }}>
                               {notification.title}
                             </strong>
+
                             {!notification.is_read && (
                               <span
                                 aria-label="Unread"
@@ -535,7 +547,12 @@ function Dashboard({ user, onLogout }) {
                               alignItems: "center",
                             }}
                           >
-                            <span style={{ fontSize: "11px", color: "#94A3B8" }}>
+                            <span
+                              style={{
+                                fontSize: "11px",
+                                color: "#94A3B8",
+                              }}
+                            >
                               {getTimeAgo(notification.created_at)}
                             </span>
 
@@ -543,7 +560,9 @@ function Dashboard({ user, onLogout }) {
                               {!notification.is_read && (
                                 <button
                                   type="button"
-                                  onClick={() => handleMarkAsRead(notification.id)}
+                                  onClick={() =>
+                                    handleMarkAsRead(notification.id)
+                                  }
                                   aria-label="Mark notification as read"
                                   title="Mark as read"
                                   style={{
@@ -560,7 +579,9 @@ function Dashboard({ user, onLogout }) {
 
                               <button
                                 type="button"
-                                onClick={() => handleDeleteNotification(notification.id)}
+                                onClick={() =>
+                                  handleDeleteNotification(notification.id)
+                                }
                                 aria-label="Delete notification"
                                 title="Delete notification"
                                 style={{
@@ -581,7 +602,12 @@ function Dashboard({ user, onLogout }) {
                   </div>
 
                   {notificationError && !notificationLoading && (
-                    <div style={{ padding: "10px 12px", borderTop: "1px solid #E2E8F0" }}>
+                    <div
+                      style={{
+                        padding: "10px 12px",
+                        borderTop: "1px solid #E2E8F0",
+                      }}
+                    >
                       <button
                         type="button"
                         onClick={fetchNotifications}
@@ -599,7 +625,6 @@ function Dashboard({ user, onLogout }) {
                       </button>
                     </div>
                   )}
-
                 </div>
               )}
             </div>
@@ -628,8 +653,8 @@ function Dashboard({ user, onLogout }) {
                   <h1>Welcome back, {username}!</h1>
 
                   <p>
-                    Here's what's happening with your
-                    projects and opportunities.
+                    Here's what's happening with your projects and
+                    opportunities.
                   </p>
                 </div>
 
@@ -710,9 +735,7 @@ function Dashboard({ user, onLogout }) {
                           </p>
                         </div>
 
-                        <span className="panel-period">
-                          Last 7 days
-                        </span>
+                        <span className="panel-period">Last 7 days</span>
                       </div>
 
                       <div className="chart-container">
@@ -837,9 +860,7 @@ function Dashboard({ user, onLogout }) {
 
                         <button
                           className="view-all-button"
-                          onClick={() =>
-                            setActivePage("Analysis History")
-                          }
+                          onClick={() => setActivePage("Analysis History")}
                         >
                           View all
                           <ArrowUpRight size={15} />
@@ -924,9 +945,7 @@ function Dashboard({ user, onLogout }) {
 
                       <button
                         className="quick-action"
-                        onClick={() =>
-                          setActivePage("Skill Gap Analysis")
-                        }
+                        onClick={() => setActivePage("Skill Gap Analysis")}
                       >
                         <div className="quick-action-icon green">
                           <TrendingUp size={19} />
@@ -946,8 +965,7 @@ function Dashboard({ user, onLogout }) {
 
               {/* Footer */}
               <footer className="dashboard-footer">
-                © 2026 ProjectMatch AI.
-                Built for smarter opportunities.
+                © 2026 ProjectMatch AI. Built for smarter opportunities.
               </footer>
             </>
           ) : activePage === "My Projects" ? (
@@ -976,9 +994,7 @@ function Dashboard({ user, onLogout }) {
                   PROJECTMATCH AI WORKSPACE
                 </div>
 
-                <h1 style={{ marginTop: "20px" }}>
-                  {activePage}
-                </h1>
+                <h1 style={{ marginTop: "20px" }}>{activePage}</h1>
 
                 <p
                   style={{
@@ -1008,8 +1024,8 @@ function Dashboard({ user, onLogout }) {
                       fontSize: "14px",
                     }}
                   >
-                    We're building this feature
-                    for your ProjectMatch AI workspace.
+                    We're building this feature for your ProjectMatch AI
+                    workspace.
                   </p>
                 </div>
 

@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import {
   Plus,
@@ -41,7 +41,8 @@ function MyProjects() {
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(emptyForm);
 
-  const loadProjects = async () => {
+  // Load projects
+  const loadProjects = useCallback(async () => {
     try {
       setLoading(true);
       setError("");
@@ -56,12 +57,18 @@ function MyProjects() {
     } finally {
       setLoading(false);
     }
-  };
-
-  useEffect(() => {
-    loadProjects();
   }, []);
 
+  // Load projects when component mounts
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadProjects();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [loadProjects]);
+
+  // Handle form input changes
   const handleChange = (e) => {
     setForm({
       ...form,
@@ -69,6 +76,7 @@ function MyProjects() {
     });
   };
 
+  // Open add project form
   const openAddForm = () => {
     setEditingId(null);
     setForm(emptyForm);
@@ -76,6 +84,7 @@ function MyProjects() {
     setError("");
   };
 
+  // Open edit project form
   const openEditForm = (project) => {
     setEditingId(project.id);
 
@@ -92,6 +101,7 @@ function MyProjects() {
     setError("");
   };
 
+  // Add or update project
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -140,6 +150,7 @@ function MyProjects() {
     }
   };
 
+  // Delete project
   const handleDelete = async (projectId) => {
     const confirmed = window.confirm(
       "Are you sure you want to delete this project?"
@@ -163,6 +174,7 @@ function MyProjects() {
     }
   };
 
+  // Search and filter projects
   const filteredProjects = projects.filter((project) => {
     const query = search.toLowerCase();
 

@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Target,
   CheckCircle,
@@ -23,38 +23,8 @@ function SkillGapAnalysis() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    loadHistory();
-  }, []);
-
-  const loadHistory = async () => {
-    try {
-      setLoading(true);
-      setError("");
-
-      const data = await getJobAnalysisHistory();
-      const records = Array.isArray(data) ? data : data.analyses || [];
-
-      setHistory(records);
-
-      if (records.length > 0) {
-        const latestId = records[0].analysis_id;
-        setSelectedAnalysis(latestId);
-        await loadAnalysisDetails(latestId);
-      } else {
-        setAnalysis(null);
-      }
-    } catch (err) {
-      setError(
-        err.response?.data?.detail ||
-        "Unable to load skill gap analysis. Please try again."
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const loadAnalysisDetails = async (analysisId) => {
+  // Load details for a selected analysis.
+  const loadAnalysisDetails = useCallback(async (analysisId) => {
     try {
       setError("");
       setAnalysis(null);
@@ -64,20 +34,67 @@ function SkillGapAnalysis() {
     } catch (err) {
       setError(
         err.response?.data?.detail ||
-        "Unable to load the selected analysis."
+          "Unable to load the selected analysis."
       );
     }
-  };
+  }, []);
 
+  // Load saved analysis history.
+  const loadHistory = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const data = await getJobAnalysisHistory();
+
+      const records = Array.isArray(data)
+        ? data
+        : data.analyses || [];
+
+      setHistory(records);
+
+      if (records.length > 0) {
+        const latestId = records[0].analysis_id;
+
+        setSelectedAnalysis(latestId);
+        await loadAnalysisDetails(latestId);
+      } else {
+        setAnalysis(null);
+        setSelectedAnalysis("");
+      }
+    } catch (err) {
+      setError(
+        err.response?.data?.detail ||
+          "Unable to load skill gap analysis. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [loadAnalysisDetails]);
+
+  // Load history after the component mounts.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadHistory();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [loadHistory]);
+
+  // Handle analysis selection.
   const handleAnalysisChange = async (event) => {
     const analysisId = event.target.value;
+
     setSelectedAnalysis(analysisId);
 
     if (analysisId) {
       await loadAnalysisDetails(analysisId);
+    } else {
+      setAnalysis(null);
     }
   };
 
+  // Loading screen.
   if (loading) {
     return (
       <div className="skill-gap-page">
@@ -89,6 +106,7 @@ function SkillGapAnalysis() {
     );
   }
 
+  // Error screen.
   if (error) {
     return (
       <div className="skill-gap-page">
@@ -101,14 +119,18 @@ function SkillGapAnalysis() {
     );
   }
 
+  // Empty state.
   if (!history.length) {
     return (
       <div className="skill-gap-page">
         <div className="skill-gap-header">
           <div>
             <h1>Skill Gap Analysis</h1>
-            <p>Identify the skills you need to improve for your career goals.</p>
+            <p>
+              Identify the skills you need to improve for your career goals.
+            </p>
           </div>
+
           <div className="skill-gap-header-icon">
             <Target size={28} />
           </div>
@@ -136,6 +158,7 @@ function SkillGapAnalysis() {
 
   return (
     <div className="skill-gap-page">
+      {/* PAGE HEADER */}
       <div className="skill-gap-header">
         <div>
           <h1>Skill Gap Analysis</h1>
@@ -149,8 +172,11 @@ function SkillGapAnalysis() {
         </div>
       </div>
 
+      {/* ANALYSIS SELECTOR */}
       <div className="skill-gap-selector">
-        <label htmlFor="analysis-select">Select Job Analysis</label>
+        <label htmlFor="analysis-select">
+          Select Job Analysis
+        </label>
 
         <select
           id="analysis-select"
@@ -158,15 +184,20 @@ function SkillGapAnalysis() {
           onChange={handleAnalysisChange}
         >
           {history.map((item) => (
-            <option key={item.analysis_id} value={item.analysis_id}>
+            <option
+              key={item.analysis_id}
+              value={item.analysis_id}
+            >
               {item.job_description?.slice(0, 65) || "Job Analysis"}
             </option>
           ))}
         </select>
       </div>
 
+      {/* ANALYSIS RESULTS */}
       {analysis && (
         <>
+          {/* MATCH OVERVIEW */}
           <div className="skill-gap-overview">
             <div className="skill-gap-overview-icon">
               <TrendingUp size={25} />
@@ -174,6 +205,7 @@ function SkillGapAnalysis() {
 
             <div className="skill-gap-overview-content">
               <h2>Portfolio Skill Match</h2>
+
               <p>
                 Your portfolio covers {matchPercentage}% of the skills
                 identified for this job.
@@ -183,7 +215,10 @@ function SkillGapAnalysis() {
                 <div
                   className="skill-gap-progress-fill"
                   style={{
-                    width: `${Math.min(100, Math.max(0, matchPercentage))}%`,
+                    width: `${Math.min(
+                      100,
+                      Math.max(0, matchPercentage)
+                    )}%`,
                   }}
                 />
               </div>
@@ -194,11 +229,13 @@ function SkillGapAnalysis() {
             </div>
           </div>
 
+          {/* SKILL STATISTICS */}
           <div className="skill-gap-stats">
             <div className="skill-gap-stat-card">
               <div className="stat-icon blue">
                 <Target size={22} />
               </div>
+
               <div>
                 <h3>{jobSkills.length}</h3>
                 <p>Required Skills</p>
@@ -209,6 +246,7 @@ function SkillGapAnalysis() {
               <div className="stat-icon green">
                 <CheckCircle size={22} />
               </div>
+
               <div>
                 <h3>{matchedSkills.length}</h3>
                 <p>Matched Skills</p>
@@ -219,6 +257,7 @@ function SkillGapAnalysis() {
               <div className="stat-icon orange">
                 <AlertCircle size={22} />
               </div>
+
               <div>
                 <h3>{missingSkills.length}</h3>
                 <p>Skills to Improve</p>
@@ -226,7 +265,9 @@ function SkillGapAnalysis() {
             </div>
           </div>
 
+          {/* SKILL LISTS */}
           <div className="skill-gap-lists">
+            {/* MATCHED SKILLS */}
             <div className="skill-gap-card">
               <div className="skill-gap-card-heading">
                 <CheckCircle size={21} />
@@ -240,7 +281,10 @@ function SkillGapAnalysis() {
               <div className="skill-tags">
                 {matchedSkills.length > 0 ? (
                   matchedSkills.map((skill, index) => (
-                    <span className="skill-tag matched" key={index}>
+                    <span
+                      className="skill-tag matched"
+                      key={index}
+                    >
                       <CheckCircle size={14} />
                       {skill}
                     </span>
@@ -251,6 +295,7 @@ function SkillGapAnalysis() {
               </div>
             </div>
 
+            {/* MISSING SKILLS */}
             <div className="skill-gap-card">
               <div className="skill-gap-card-heading missing-heading">
                 <AlertCircle size={21} />
@@ -265,7 +310,10 @@ function SkillGapAnalysis() {
               <div className="skill-tags">
                 {missingSkills.length > 0 ? (
                   missingSkills.map((skill, index) => (
-                    <span className="skill-tag missing" key={index}>
+                    <span
+                      className="skill-tag missing"
+                      key={index}
+                    >
                       <AlertCircle size={14} />
                       {skill}
                     </span>
@@ -277,10 +325,13 @@ function SkillGapAnalysis() {
             </div>
           </div>
 
+          {/* RECOMMENDATION */}
           <div className="skill-gap-tip">
             <BookOpen size={22} />
+
             <div>
               <h3>Recommended Next Step</h3>
+
               <p>
                 Focus on learning and practising the missing skills. Build
                 projects that demonstrate those skills and add them to your

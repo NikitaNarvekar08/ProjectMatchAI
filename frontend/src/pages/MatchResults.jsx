@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import {
   Target,
@@ -26,7 +26,6 @@ import {
 
 import "./MatchResults.css";
 
-
 function MatchResults() {
   const [history, setHistory] = useState([]);
   const [selectedId, setSelectedId] = useState("");
@@ -40,9 +39,8 @@ function MatchResults() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-
   // Load saved analysis history
-  const loadHistory = async () => {
+  const loadHistory = useCallback(async () => {
     try {
       setLoadingHistory(true);
       setError("");
@@ -69,35 +67,38 @@ function MatchResults() {
     } catch (err) {
       setError(
         err.response?.data?.detail ||
-        "Unable to load your saved analyses. Please try again."
+          "Unable to load your saved analyses. Please try again."
       );
     } finally {
       setLoadingHistory(false);
     }
-  };
-
-
-  useEffect(() => {
-    loadHistory();
   }, []);
 
+  // Load history when the component mounts
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadHistory();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [loadHistory]);
 
   // Load complete details when an analysis is selected
   useEffect(() => {
-    if (!selectedId) {
-      setResults(null);
-      return;
-    }
-
     let cancelled = false;
 
     const loadDetails = async () => {
-      try {
-        setLoadingDetails(true);
-        setError("");
+      if (!selectedId) {
         setResults(null);
+        setLoadingDetails(false);
+        return;
+      }
 
-        const data = await getJobAnalysisDetails(selectedId);
+     try {
+  setLoadingDetails(true);
+  setResults(null);
+
+  const data = await getJobAnalysisDetails(selectedId);
 
         if (!cancelled) {
           setResults(data);
@@ -106,7 +107,7 @@ function MatchResults() {
         if (!cancelled) {
           setError(
             err.response?.data?.detail ||
-            "Unable to load this analysis."
+              "Unable to load this analysis."
           );
         }
       } finally {
@@ -116,20 +117,21 @@ function MatchResults() {
       }
     };
 
-    loadDetails();
+    const timer = setTimeout(() => {
+      loadDetails();
+    }, 0);
 
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
   }, [selectedId]);
-
 
   const formatDate = (date) => {
     if (!date) return "Date unavailable";
 
     return new Date(date).toLocaleString();
   };
-
 
   // Delete a saved analysis
   const handleDelete = async (analysisId) => {
@@ -164,17 +166,15 @@ function MatchResults() {
       }
 
       setSuccess("Analysis deleted successfully.");
-
     } catch (err) {
       setError(
         err.response?.data?.detail ||
-        "Unable to delete this analysis. Please try again."
+          "Unable to delete this analysis. Please try again."
       );
     } finally {
       setDeletingId("");
     }
   };
-
 
   // PDF helper: add a new page when space is insufficient
   const ensurePDFSpace = (doc, y, requiredSpace = 20) => {
@@ -185,7 +185,6 @@ function MatchResults() {
 
     return y;
   };
-
 
   const addPDFSectionTitle = (doc, title, y) => {
     y = ensurePDFSpace(doc, y, 18);
@@ -200,7 +199,6 @@ function MatchResults() {
 
     return y + 16;
   };
-
 
   const addPDFParagraph = (doc, text, y, options = {}) => {
     const {
@@ -228,7 +226,6 @@ function MatchResults() {
     return y + 2;
   };
 
-
   const addPDFSkillChips = (doc, skills, y, type) => {
     if (!skills || skills.length === 0) {
       return addPDFParagraph(
@@ -249,7 +246,7 @@ function MatchResults() {
         : [180, 83, 9];
 
     let x = 16;
-    let rowHeight = 9;
+    const rowHeight = 9;
 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8);
@@ -283,7 +280,6 @@ function MatchResults() {
 
     return y + rowHeight + 7;
   };
-
 
   // Generate professional PDF report
   const downloadPDF = () => {
@@ -373,7 +369,7 @@ function MatchResults() {
       doc.roundedRect(
         105,
         y + 14,
-        80 * safeScore / 100,
+        (80 * safeScore) / 100,
         5,
         2,
         2,
@@ -399,6 +395,7 @@ function MatchResults() {
       ];
 
       const cardWidth = 57;
+
       summaryCards.forEach((card, index) => {
         const x = 14 + index * 61;
 
@@ -490,7 +487,9 @@ function MatchResults() {
         doc.setFontSize(9);
 
         doc.text(
-          `${index + 1}. ${String(project.project_name || "Untitled Project").slice(0, 75)}`,
+          `${index + 1}. ${String(
+            project.project_name || "Untitled Project"
+          ).slice(0, 75)}`,
           19,
           y + 8
         );
@@ -533,10 +532,12 @@ function MatchResults() {
         doc.roundedRect(
           19,
           y + 26,
-          165 * Math.min(
+          (165 *
+            Math.min(
+              100,
+              Math.max(0, Number(project.match_score) || 0)
+            )) /
             100,
-            Math.max(0, Number(project.match_score) || 0)
-          ) / 100,
           3,
           1,
           1,
@@ -608,7 +609,6 @@ function MatchResults() {
       }
 
       doc.save("ProjectMatch_AI_Match_Report.pdf");
-
     } catch (err) {
       console.error("PDF generation error:", err);
       setError("Unable to generate the PDF. Please try again.");
@@ -616,7 +616,6 @@ function MatchResults() {
       setDownloadingPDF(false);
     }
   };
-
 
   if (loadingHistory) {
     return (
@@ -630,10 +629,8 @@ function MatchResults() {
     );
   }
 
-
   return (
     <div className="match-results-page">
-
       <section className="match-page-heading">
         <div>
           <div className="match-eyebrow">
@@ -659,7 +656,6 @@ function MatchResults() {
         </button>
       </section>
 
-
       {error && (
         <div className="match-error">
           <AlertCircle size={18} />
@@ -673,7 +669,6 @@ function MatchResults() {
           <span>{success}</span>
         </div>
       )}
-
 
       {!error && history.length === 0 && (
         <div className="match-state-card">
@@ -691,12 +686,9 @@ function MatchResults() {
         </div>
       )}
 
-
       {history.length > 0 && (
         <div className="match-workspace">
-
           <aside className="match-history-panel">
-
             <div className="match-history-heading">
               <div>
                 <h2>Saved Analyses</h2>
@@ -750,7 +742,10 @@ function MatchResults() {
                     onClick={() => handleDelete(item.analysis_id)}
                   >
                     {deletingId === item.analysis_id ? (
-                      <LoaderCircle size={16} className="match-spinner" />
+                      <LoaderCircle
+                        size={16}
+                        className="match-spinner"
+                      />
                     ) : (
                       <Trash2 size={16} />
                     )}
@@ -758,12 +753,9 @@ function MatchResults() {
                 </div>
               ))}
             </div>
-
           </aside>
 
-
           <section className="match-details-panel">
-
             {loadingDetails && (
               <div className="match-state-card">
                 <LoaderCircle
@@ -774,10 +766,8 @@ function MatchResults() {
               </div>
             )}
 
-
             {!loadingDetails && results && (
               <div className="match-details-content">
-
                 <div className="match-detail-heading">
                   <div>
                     <div className="match-eyebrow">
@@ -799,17 +789,20 @@ function MatchResults() {
                     disabled={downloadingPDF}
                   >
                     {downloadingPDF ? (
-                      <LoaderCircle size={15} className="match-spinner" />
+                      <LoaderCircle
+                        size={15}
+                        className="match-spinner"
+                      />
                     ) : (
                       <Download size={15} />
                     )}
-                    {downloadingPDF ? "Generating..." : "Download PDF"}
+                    {downloadingPDF
+                      ? "Generating..."
+                      : "Download PDF"}
                   </button>
                 </div>
 
-
                 <div className="match-summary-grid">
-
                   <div className="match-summary-card">
                     <div className="match-summary-icon purple">
                       <Target size={20} />
@@ -839,9 +832,7 @@ function MatchResults() {
                     <strong>{results.total_job_skills}</strong>
                     <small>Identified in job description</small>
                   </div>
-
                 </div>
-
 
                 <div className="match-detail-card">
                   <h3>
@@ -854,9 +845,7 @@ function MatchResults() {
                   </p>
                 </div>
 
-
                 <div className="match-skill-grid">
-
                   <div className="match-detail-card">
                     <h3>
                       <CheckCircle2 size={18} />
@@ -882,7 +871,6 @@ function MatchResults() {
                     </div>
                   </div>
 
-
                   <div className="match-detail-card">
                     <h3>
                       <AlertCircle size={18} />
@@ -907,12 +895,9 @@ function MatchResults() {
                       )}
                     </div>
                   </div>
-
                 </div>
 
-
                 <div className="match-detail-card">
-
                   <div className="match-project-heading">
                     <div>
                       <h3>Project-wise Match Results</h3>
@@ -923,13 +908,11 @@ function MatchResults() {
                   </div>
 
                   <div className="match-project-list">
-
                     {results.project_results?.map((project) => (
                       <article
                         className="match-project-card"
                         key={project.project_id}
                       >
-
                         <div className="match-project-top">
                           <div className="match-project-icon">
                             <Code2 size={19} />
@@ -937,7 +920,9 @@ function MatchResults() {
 
                           <div className="match-project-info">
                             <h4>{project.project_name}</h4>
-                            <span>{project.category || "Uncategorized"}</span>
+                            <span>
+                              {project.category || "Uncategorized"}
+                            </span>
                           </div>
 
                           <div className="match-project-score">
@@ -1012,13 +997,10 @@ function MatchResults() {
                             )}
                           </div>
                         </div>
-
                       </article>
                     ))}
-
                   </div>
                 </div>
-
 
                 <div className="match-disclaimer">
                   <Sparkles size={17} />
@@ -1031,10 +1013,8 @@ function MatchResults() {
                     job selection.
                   </p>
                 </div>
-
               </div>
             )}
-
           </section>
         </div>
       )}
