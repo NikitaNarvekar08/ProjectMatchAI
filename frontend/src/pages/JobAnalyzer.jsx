@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { analyzeJob } from "../services/jobService";
+import api from "../services/api";
 
 import "./JobAnalyzer.css";
 
@@ -35,7 +36,37 @@ function JobAnalyzer() {
 
       const data = await analyzeJob(jobDescription.trim());
 
+      // Show the analysis results immediately.
       setResults(data);
+
+      // Create a notification after a successful job analysis.
+      // Notification failures should not affect the analysis results.
+      try {
+        await api.post("/api/notifications/", {
+          title: "Job Analysis Completed",
+          message:
+            "Your job description analysis has been completed successfully.",
+          type: "job_analysis",
+        });
+
+        // Create a separate skill-gap alert when missing skills are found.
+        const missingSkills = data.missing_portfolio_skills || [];
+
+        if (missingSkills.length > 0) {
+          await api.post("/api/notifications/", {
+            title: "Skill Gap Alert",
+            message: `Your analysis identified ${missingSkills.length} skill${
+              missingSkills.length === 1 ? "" : "s"
+            } to improve: ${missingSkills.join(", ")}.`,
+            type: "skill_gap",
+          });
+        }
+      } catch (notificationError) {
+        console.error(
+          "Analysis completed, but notification creation failed:",
+          notificationError
+        );
+      }
     } catch (err) {
       setError(
         err.response?.data?.detail ||
