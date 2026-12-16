@@ -18,18 +18,56 @@ from app.routes.notification_routes import router as notification_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # Connect to MongoDB
     await connect_to_mongodb()
 
     app.state.database = get_database()
 
-    # Create unique email index
-    await app.state.database.users.create_index(
-        "email",
-        unique=True
+       # ------------------------------------------
+    # MongoDB Database Index Optimization
+    # ------------------------------------------
+
+    # Projects: filter by owner and sort by creation date
+    await app.state.database.projects.create_index(
+        [
+            ("owner_email", 1),
+            ("created_at", -1)
+        ],
+        name="projects_owner_created_idx"
     )
+
+    # Job analyses: filter by owner and sort by creation date
+    await app.state.database.job_analyses.create_index(
+        [
+            ("owner_email", 1),
+            ("created_at", -1)
+        ],
+        name="job_analyses_owner_created_idx"
+    )
+
+    # Notifications: filter by owner and sort by creation date
+    await app.state.database.notifications.create_index(
+        [
+            ("owner_email", 1),
+            ("created_at", -1)
+        ],
+        name="notifications_owner_created_idx"
+    )
+
+    # Notifications: count unread notifications
+    await app.state.database.notifications.create_index(
+        [
+            ("owner_email", 1),
+            ("is_read", 1)
+        ],
+        name="notifications_owner_read_idx"
+    )
+
+    print("MongoDB indexes created successfully!")
 
     yield
 
+    # Close MongoDB connection
     await close_mongodb_connection()
 
 
@@ -41,7 +79,10 @@ app = FastAPI(
 )
 
 
+# ------------------------------------------
 # CORS Configuration
+# ------------------------------------------
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -54,13 +95,16 @@ app.add_middleware(
 )
 
 
+# ------------------------------------------
+# API Routes
+# ------------------------------------------
+
 # Authentication routes
 app.include_router(
     auth_router,
     prefix="/api/auth",
     tags=["Authentication"]
 )
-
 
 # Project management routes
 app.include_router(
@@ -69,14 +113,12 @@ app.include_router(
     tags=["Projects"]
 )
 
-
 # Job Analyzer routes
 app.include_router(
     job_router,
     prefix="/api/jobs",
     tags=["Job Analyzer"]
 )
-
 
 # Notification routes
 app.include_router(
@@ -86,12 +128,20 @@ app.include_router(
 )
 
 
+# ------------------------------------------
+# Home Endpoint
+# ------------------------------------------
+
 @app.get("/")
 async def home():
     return {
         "message": "ProjectMatch AI Backend is running!"
     }
 
+
+# ------------------------------------------
+# Health Check Endpoint
+# ------------------------------------------
 
 @app.get("/api/health")
 async def health_check(request: Request):
