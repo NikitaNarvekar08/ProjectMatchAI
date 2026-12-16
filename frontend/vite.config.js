@@ -19,5 +19,12 @@ export default defineConfig({
 
     maxWorkers: 1,
     fileParallelism: false,
+
+    // Playwright tests are executed separately using npm run test:e2e
+    exclude: [
+      '**/node_modules/**',
+      '**/dist/**',
+      '**/e2e/**',
+    ],
   },
 })

@@ -1,5 +1,11 @@
 
-import { useCallback, useEffect, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
 
 import api from "../services/api";
 
@@ -21,29 +27,23 @@ import {
   CheckCheck,
 } from "lucide-react";
 
-import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  PieChart,
-  Pie,
-  Cell,
-} from "recharts";
-
 import Sidebar from "../components/dashboard/Sidebar";
 import StatCard from "../components/dashboard/StatCard";
-import MyProjects from "./MyProjects";
-import JobAnalyzer from "./JobAnalyzer";
-import MatchResults from "./MatchResults";
-import SkillGapAnalysis from "./SkillGapAnalysis";
-import AnalysisHistory from "./AnalysisHistory";
-import Settings from "./Settings";
 
 import "./Dashboard.css";
+
+// Lazy-load workspace pages
+const MyProjects = lazy(() => import("./MyProjects"));
+const JobAnalyzer = lazy(() => import("./JobAnalyzer"));
+const MatchResults = lazy(() => import("./MatchResults"));
+const SkillGapAnalysis = lazy(() => import("./SkillGapAnalysis"));
+const AnalysisHistory = lazy(() => import("./AnalysisHistory"));
+const Settings = lazy(() => import("./Settings"));
+
+// Lazy-load dashboard charts and Recharts
+const DashboardCharts = lazy(
+  () => import("../components/dashboard/DashboardCharts")
+);
 
 const CATEGORY_COLORS = [
   "#2563EB",
@@ -723,128 +723,25 @@ function Dashboard({ user, onLogout }) {
                     />
                   </section>
 
-                  {/* Charts Section */}
-                  <section className="dashboard-chart-grid">
-                    {/* Matching Activity */}
-                    <div className="dashboard-panel">
-                      <div className="panel-heading">
-                        <div>
-                          <h3>Matching Activity</h3>
-                          <p>
-                            Your job matching performance this week
-                          </p>
+                  {/* Lazy-loaded Charts Section */}
+                  <Suspense
+                    fallback={
+                      <section className="dashboard-chart-grid">
+                        <div
+                          className="dashboard-panel"
+                          style={{ padding: "30px" }}
+                        >
+                          Loading dashboard charts...
                         </div>
-
-                        <span className="panel-period">Last 7 days</span>
-                      </div>
-
-                      <div className="chart-container">
-                        <ResponsiveContainer width="100%" height="100%">
-                          <BarChart data={lastSevenDays}>
-                            <CartesianGrid
-                              strokeDasharray="3 3"
-                              vertical={false}
-                            />
-
-                            <XAxis
-                              dataKey="name"
-                              axisLine={false}
-                              tickLine={false}
-                            />
-
-                            <YAxis
-                              domain={[0, 100]}
-                              axisLine={false}
-                              tickLine={false}
-                            />
-
-                            <Tooltip />
-
-                            <Bar
-                              dataKey="score"
-                              fill="#4F46E5"
-                              radius={[6, 6, 0, 0]}
-                              barSize={28}
-                            />
-                          </BarChart>
-                        </ResponsiveContainer>
-
-                        {!hasMatchingActivity && (
-                          <p
-                            style={{
-                              textAlign: "center",
-                              color: "#64748b",
-                              fontSize: "13px",
-                              marginTop: "8px",
-                            }}
-                          >
-                            Complete a job analysis to see matching activity.
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Project Categories */}
-                    <div className="dashboard-panel">
-                      <div className="panel-heading">
-                        <div>
-                          <h3>Project Categories</h3>
-                          <p>Your portfolio distribution</p>
-                        </div>
-                      </div>
-
-                      <div className="category-chart">
-                        {projectData.length > 0 ? (
-                          <>
-                            <ResponsiveContainer width="100%" height="100%">
-                              <PieChart>
-                                <Pie
-                                  data={projectData}
-                                  dataKey="value"
-                                  nameKey="name"
-                                  innerRadius={55}
-                                  outerRadius={82}
-                                  paddingAngle={4}
-                                >
-                                  {projectData.map((entry) => (
-                                    <Cell
-                                      key={entry.name}
-                                      fill={entry.color}
-                                    />
-                                  ))}
-                                </Pie>
-
-                                <Tooltip />
-                              </PieChart>
-                            </ResponsiveContainer>
-
-                            <div className="category-legend">
-                              {projectData.map((item) => (
-                                <div
-                                  className="legend-item"
-                                  key={item.name}
-                                >
-                                  <span
-                                    className="legend-dot"
-                                    style={{
-                                      background: item.color,
-                                    }}
-                                  />
-
-                                  <span>{item.name}</span>
-                                  <strong>{item.value}</strong>
-                                </div>
-                              ))}
-                            </div>
-                          </>
-                        ) : (
-                          <p style={{ color: "#64748b", padding: "20px" }}>
-                            Add projects to see your category distribution.
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  </section>
+                      </section>
+                    }
+                  >
+                    <DashboardCharts
+                      lastSevenDays={lastSevenDays}
+                      hasMatchingActivity={hasMatchingActivity}
+                      projectData={projectData}
+                    />
+                  </Suspense>
 
                   {/* Recent Activity and Quick Actions */}
                   <section className="dashboard-bottom-grid">
@@ -968,77 +865,86 @@ function Dashboard({ user, onLogout }) {
                 © 2026 ProjectMatch AI. Built for smarter opportunities.
               </footer>
             </>
-          ) : activePage === "My Projects" ? (
-            <MyProjects />
-          ) : activePage === "Job Analyzer" ? (
-            <JobAnalyzer />
-          ) : activePage === "Match Results" ? (
-            <MatchResults />
-          ) : activePage === "Skill Gap Analysis" ? (
-            <SkillGapAnalysis />
-          ) : activePage === "Analysis History" ? (
-            <AnalysisHistory />
-          ) : activePage === "Settings" ? (
-            <Settings />
           ) : (
-            /* Other Workspace Pages */
-            <section className="dashboard-panel">
-              <div
-                style={{
-                  padding: "32px",
-                  minHeight: "300px",
-                }}
-              >
-                <div className="welcome-label">
-                  <Sparkles size={15} />
-                  PROJECTMATCH AI WORKSPACE
+            <Suspense
+              fallback={
+                <div className="dashboard-panel" style={{ padding: "30px" }}>
+                  <p>Loading workspace page...</p>
                 </div>
-
-                <h1 style={{ marginTop: "20px" }}>{activePage}</h1>
-
-                <p
-                  style={{
-                    color: "#64748b",
-                    marginTop: "10px",
-                    lineHeight: "1.7",
-                  }}
-                >
-                  {pageDescriptions[activePage] ||
-                    "Explore this section of your ProjectMatch AI workspace."}
-                </p>
-
-                <div
-                  style={{
-                    marginTop: "24px",
-                    padding: "18px",
-                    background: "#F6F8FA",
-                    borderRadius: "12px",
-                  }}
-                >
-                  <strong>Coming soon</strong>
-
-                  <p
+              }
+            >
+              {activePage === "My Projects" ? (
+                <MyProjects />
+              ) : activePage === "Job Analyzer" ? (
+                <JobAnalyzer />
+              ) : activePage === "Match Results" ? (
+                <MatchResults />
+              ) : activePage === "Skill Gap Analysis" ? (
+                <SkillGapAnalysis />
+              ) : activePage === "Analysis History" ? (
+                <AnalysisHistory />
+              ) : activePage === "Settings" ? (
+                <Settings />
+              ) : (
+                <section className="dashboard-panel">
+                  <div
                     style={{
-                      color: "#64748b",
-                      marginTop: "6px",
-                      fontSize: "14px",
+                      padding: "32px",
+                      minHeight: "300px",
                     }}
                   >
-                    We're building this feature for your ProjectMatch AI
-                    workspace.
-                  </p>
-                </div>
+                    <div className="welcome-label">
+                      <Sparkles size={15} />
+                      PROJECTMATCH AI WORKSPACE
+                    </div>
 
-                <button
-                  className="dashboard-primary-button"
-                  style={{ marginTop: "24px" }}
-                  onClick={() => setActivePage("Dashboard")}
-                >
-                  <ArrowUpRight size={17} />
-                  Back to Dashboard
-                </button>
-              </div>
-            </section>
+                    <h1 style={{ marginTop: "20px" }}>{activePage}</h1>
+
+                    <p
+                      style={{
+                        color: "#64748b",
+                        marginTop: "10px",
+                        lineHeight: "1.7",
+                      }}
+                    >
+                      {pageDescriptions[activePage] ||
+                        "Explore this section of your ProjectMatch AI workspace."}
+                    </p>
+
+                    <div
+                      style={{
+                        marginTop: "24px",
+                        padding: "18px",
+                        background: "#F6F8FA",
+                        borderRadius: "12px",
+                      }}
+                    >
+                      <strong>Coming soon</strong>
+
+                      <p
+                        style={{
+                          color: "#64748b",
+                          marginTop: "6px",
+                          fontSize: "14px",
+                        }}
+                      >
+                        We're building this feature for your ProjectMatch AI
+                        workspace.
+                      </p>
+                    </div>
+
+                    <button
+                      className="dashboard-primary-button"
+                      style={{ marginTop: "24px" }}
+                      onClick={() => setActivePage("Dashboard")}
+                    >
+                      <ArrowUpRight size={17} />
+                      Back to Dashboard
+                    </button>
+                  </div>
+                </section>
+              )}
+            </Suspense>
           )}
         </div>
       </main>
