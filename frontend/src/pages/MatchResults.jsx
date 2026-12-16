@@ -16,7 +16,6 @@ import {
   Download,
 } from "lucide-react";
 
-import jsPDF from "jspdf";
 
 import {
   getJobAnalysisHistory,
@@ -282,14 +281,16 @@ function MatchResults() {
   };
 
   // Generate professional PDF report
-  const downloadPDF = () => {
+  const downloadPDF = async () => {
     if (!results) return;
 
     try {
-      setDownloadingPDF(true);
+  setDownloadingPDF(true);
 
-      const doc = new jsPDF("p", "mm", "a4");
+  // Load jsPDF only when the user requests a PDF export
+  const { default: jsPDF } = await import("jspdf");
 
+  const doc = new jsPDF("p", "mm", "a4");
       const pageWidth = 210;
       const margin = 16;
       let y = 20;
