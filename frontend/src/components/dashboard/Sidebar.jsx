@@ -10,7 +10,7 @@ import {
   LogOut,
   ChevronLeft,
 } from "lucide-react";
-
+import { memo } from "react";
 import BrandLogo from "../BrandLogo";
 
 const menuItems = [
@@ -132,4 +132,4 @@ function Sidebar({ activePage, setActivePage, onLogout, user }) {
   );
 }
 
-export default Sidebar;
+export default memo(Sidebar);

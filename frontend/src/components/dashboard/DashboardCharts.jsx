@@ -1,4 +1,6 @@
 
+import { memo } from "react";
+
 import {
   ResponsiveContainer,
   BarChart,
@@ -140,4 +142,4 @@ function DashboardCharts({
   );
 }
 
-export default DashboardCharts;
+export default memo(DashboardCharts);
