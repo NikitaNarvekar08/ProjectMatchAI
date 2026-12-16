@@ -4,6 +4,7 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useMemo,
   useState,
 } from "react";
 
@@ -156,13 +157,13 @@ function Dashboard({ user, onLogout }) {
   }, []);
 
   // Load notifications when the dashboard component mounts
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      fetchNotifications();
-    }, 0);
+useEffect(() => {
+  const timer = window.setTimeout(() => {
+    fetchNotifications();
+  }, 0);
 
-    return () => clearTimeout(timer);
-  }, [fetchNotifications]);
+  return () => window.clearTimeout(timer);
+}, [fetchNotifications]);
 
   // Mark a notification as read
   const handleMarkAsRead = async (notificationId) => {
@@ -201,133 +202,152 @@ function Dashboard({ user, onLogout }) {
   const totalProjects = projects.length;
   const totalJobsAnalyzed = analyses.length;
 
-  // Calculate average project match score across all analyses
-  const allProjectScores = analyses.flatMap((analysis) =>
-    (analysis.project_results || [])
-      .map((result) => Number(result.match_score))
-      .filter((score) => Number.isFinite(score))
-  );
-
-  const averageMatchScore =
-    allProjectScores.length > 0
-      ? Math.round(
-          allProjectScores.reduce((total, score) => total + score, 0) /
-            allProjectScores.length
-        )
-      : 0;
-
-  // Get unique missing skills from the latest analysis
-  const latestAnalysis = analyses[0];
-
-  const skillsToImprove = [
-    ...new Set(latestAnalysis?.missing_portfolio_skills || []),
-  ];
-
-  // Project category distribution
-  const categoryCounts = {};
-
-  projects.forEach((project) => {
-    const category = project.category?.trim() || "Other";
-
-    categoryCounts[category] = (categoryCounts[category] || 0) + 1;
-  });
-
-  const projectData = Object.entries(categoryCounts).map(
-    ([name, value], index) => ({
-      name,
-      value,
-      color: CATEGORY_COLORS[index % CATEGORY_COLORS.length],
-    })
-  );
-
-  // Matching activity for the last seven days
-  const lastSevenDays = [];
-
-  for (let i = 6; i >= 0; i--) {
-    const date = new Date();
-    date.setHours(0, 0, 0, 0);
-    date.setDate(date.getDate() - i);
-
-    const dayLabel = date.toLocaleDateString("en-US", {
-      weekday: "short",
-    });
-
-    const matchingAnalyses = analyses.filter((analysis) => {
-      const analysisDate = new Date(analysis.analyzed_at);
-
-      return (
-        !Number.isNaN(analysisDate.getTime()) &&
-        analysisDate.toDateString() === date.toDateString()
-      );
-    });
-
-    const scores = matchingAnalyses.flatMap((analysis) =>
+  // Memoize dashboard calculations to avoid unnecessary recalculations
+  const {
+    averageMatchScore,
+    skillsToImprove,
+    projectData,
+    lastSevenDays,
+    hasMatchingActivity,
+    activities,
+  } = useMemo(() => {
+    // Calculate average project match score
+    const allProjectScores = analyses.flatMap((analysis) =>
       (analysis.project_results || [])
         .map((result) => Number(result.match_score))
         .filter((score) => Number.isFinite(score))
     );
 
-    const averageScore =
-      scores.length > 0
+    const averageMatchScore =
+      allProjectScores.length > 0
         ? Math.round(
-            scores.reduce((total, score) => total + score, 0) /
-              scores.length
+            allProjectScores.reduce((total, score) => total + score, 0) /
+              allProjectScores.length
           )
         : 0;
 
-    lastSevenDays.push({
-      name: dayLabel,
-      score: averageScore,
+    // Get unique missing skills from the latest analysis
+    const latestAnalysis = analyses[0];
+
+    const skillsToImprove = [
+      ...new Set(latestAnalysis?.missing_portfolio_skills || []),
+    ];
+
+    // Calculate project category distribution
+    const categoryCounts = {};
+
+    projects.forEach((project) => {
+      const category = project.category?.trim() || "Other";
+
+      categoryCounts[category] = (categoryCounts[category] || 0) + 1;
     });
-  }
 
-  const hasMatchingActivity = lastSevenDays.some(
-    (day) => day.score > 0
-  );
-
-  // Recent project and job analysis activities
-  const projectActivities = projects.map((project) => ({
-    title: project.name || "Untitled Project",
-    description: "Project added to your portfolio",
-    score: "New",
-    date: project.created_at,
-    type: "project",
-  }));
-
-  const analysisActivities = analyses.map((analysis) => {
-    const bestMatch = (analysis.project_results || []).reduce(
-      (best, current) =>
-        Number(current.match_score || 0) >
-        Number(best?.match_score || 0)
-          ? current
-          : best,
-      null
+    const projectData = Object.entries(categoryCounts).map(
+      ([name, value], index) => ({
+        name,
+        value,
+        color: CATEGORY_COLORS[index % CATEGORY_COLORS.length],
+      })
     );
 
-    return {
-      title: bestMatch?.project_name || "Job Description Analysis",
-      description: bestMatch
-        ? "Matched with a job description"
-        : "Job description analysis completed",
-      score:
-        bestMatch && Number.isFinite(Number(bestMatch.match_score))
-          ? `${Math.round(Number(bestMatch.match_score))}%`
-          : "Done",
-      date: analysis.analyzed_at,
-      type: "analysis",
-    };
-  });
+    // Calculate matching activity for the last seven days
+    const lastSevenDays = [];
 
-  const activities = [...projectActivities, ...analysisActivities]
-    .sort((a, b) => {
-      return new Date(b.date || 0) - new Date(a.date || 0);
-    })
-    .slice(0, 4)
-    .map((activity, index) => ({
-      ...activity,
-      id: `${activity.type}-${index}`,
-      time: getTimeAgo(activity.date),
+    for (let i = 6; i >= 0; i--) {
+      const date = new Date();
+      date.setHours(0, 0, 0, 0);
+      date.setDate(date.getDate() - i);
+
+      const dayLabel = date.toLocaleDateString("en-US", {
+        weekday: "short",
+      });
+
+      const matchingAnalyses = analyses.filter((analysis) => {
+        const analysisDate = new Date(analysis.analyzed_at);
+
+        return (
+          !Number.isNaN(analysisDate.getTime()) &&
+          analysisDate.toDateString() === date.toDateString()
+        );
+      });
+
+      const scores = matchingAnalyses.flatMap((analysis) =>
+        (analysis.project_results || [])
+          .map((result) => Number(result.match_score))
+          .filter((score) => Number.isFinite(score))
+      );
+
+      const averageScore =
+        scores.length > 0
+          ? Math.round(
+              scores.reduce((total, score) => total + score, 0) /
+                scores.length
+            )
+          : 0;
+
+      lastSevenDays.push({
+        name: dayLabel,
+        score: averageScore,
+      });
+    }
+
+    const hasMatchingActivity = lastSevenDays.some(
+      (day) => day.score > 0
+    );
+
+    // Calculate recent project and job analysis activities
+    const projectActivities = projects.map((project) => ({
+      title: project.name || "Untitled Project",
+      description: "Project added to your portfolio",
+      score: "New",
+      date: project.created_at,
+      type: "project",
     }));
+
+    const analysisActivities = analyses.map((analysis) => {
+      const bestMatch = (analysis.project_results || []).reduce(
+        (best, current) =>
+          Number(current.match_score || 0) >
+          Number(best?.match_score || 0)
+            ? current
+            : best,
+        null
+      );
+
+      return {
+        title: bestMatch?.project_name || "Job Description Analysis",
+        description: bestMatch
+          ? "Matched with a job description"
+          : "Job description analysis completed",
+        score:
+          bestMatch && Number.isFinite(Number(bestMatch.match_score))
+            ? `${Math.round(Number(bestMatch.match_score))}%`
+            : "Done",
+        date: analysis.analyzed_at,
+        type: "analysis",
+      };
+    });
+
+    const activities = [...projectActivities, ...analysisActivities]
+      .sort((a, b) => {
+        return new Date(b.date || 0) - new Date(a.date || 0);
+      })
+      .slice(0, 4)
+      .map((activity, index) => ({
+        ...activity,
+        id: `${activity.type}-${index}`,
+        time: getTimeAgo(activity.date),
+      }));
+
+    return {
+      averageMatchScore,
+      skillsToImprove,
+      projectData,
+      lastSevenDays,
+      hasMatchingActivity,
+      activities,
+    };
+  }, [projects, analyses]);
 
   return (
     <div className="dashboard-layout">
